@@ -1246,7 +1246,8 @@ function buildModel() {
     leit.push({d, code: silo, c, s, t, fonte: "planilha"});
   });
   /* relatórios em PDF: para cada silo e dia vale um único relatório, o mais recente do dia. Relatórios não são misturados entre si. */
-  const treps = DATA.term.map(r => ({r, d: r.date ? new Date(r.date) : null})).filter(x => { if (!x.d) dq.push(`${x.r.file}: data da leitura não encontrada.`); return x.d && daysBetween(x.d, NOW) <= C.histDias; }).sort((a, b) => a.d - b.d);
+  const recentes = new Set(DATA.term.filter(r => r.date).map(r => r.date).sort().slice(-10));
+  const treps = DATA.term.map(r => ({r, d: r.date ? new Date(r.date) : null})).filter(x => { if (!x.d) dq.push(`${x.r.file}: data da leitura não encontrada.`); return x.d && (daysBetween(x.d, NOW) <= C.histDias || recentes.has(x.r.date)); }).sort((a, b) => a.d - b.d);
   const repDe = {};
   treps.forEach(x => { const dk = startOfDay(x.d).getTime(); (x.r.unidades || []).forEach(u => { repDe["Silo " + unidSilo(u) + "|" + dk] = x; }); if (x.r.amb != null) ambByDay[dk] = x.r.amb; });
   Object.entries(repDe).forEach(([k, x]) => {
@@ -1851,11 +1852,16 @@ function heatHTML(T, dk) {
     <span>${heatModo === "pdf" ? "Mesma disposição do relatório: cada linha é um cabo e cada coluna um sensor, da base para o topo." : "Corte do silo: linhas de cima para baixo = do topo para a base."} Os números são os do relatório; as cores seguem os limites do painel (${C.tAtt} e ${C.tCrit} °C), não as cores do PDF.${ult ? " Número menor = variação desde a leitura anterior." : ""} Contorno vermelho = crítico. "–" = sem valor no relatório. Tracejado laranja = leitura implausível; tracejado azul = descalibrado; pontilhado = leitura suspeita.</span></div>`;
 }
 /* informa quantas leituras entram no gráfico e quantos relatórios ficaram fora do período */
+const unidSiloG = u => { const mp = DATA && DATA.mapa; return mp && mp.termometria && mp.termometria[u] != null ? +mp.termometria[u] : u; };
 function notaPeriodoTerm(T) {
-  const lim = M.C.histDias, agora = new Date();
-  const fora = DATA.term.filter(r => r.date && daysBetween(new Date(r.date), agora) > lim).length;
-  const n = T && T.raw ? Object.keys(T.raw).length : 0;
-  return `<p class="note" style="margin:8px 0 0">${n} leitura(s) deste silo nos últimos ${lim} dias.${fora ? ` ${fora} relatório(s) com mais de ${lim} dias ficaram fora do gráfico; para incluí-los, aumente "Dias de histórico da termometria" na aba Config da planilha de cadastros.` : ""} Cada silo mostra só os dias em que aparece no relatório.</p>`;
+  const n = siloNum(selSilo), ult = DATA.term.filter(r => r.date).sort((a, b) => a.date.localeCompare(b.date)).pop();
+  let vazio = "";
+  if (ult && n != null) {
+    const us = (ult.unidades || []).filter(u => unidSiloG(u) === n);
+    if (us.length && !ult.readings.some(x => us.includes(x.u))) vazio = ` <b>No relatório mais recente (${fmtDH(new Date(ult.date))}) nenhum cabo deste silo tem leitura</b>: os campos vieram em branco no próprio PDF. Verifique a comunicação da central de termometria com este silo.`;
+  }
+  const tot = T && T.series ? T.series.length : 0;
+  return `<p class="note" style="margin:8px 0 0">O gráfico mostra as últimas ${Math.min(5, tot)} leituras deste silo (dias em que o relatório trouxe valores para ele).${vazio}</p>`;
 }
 function renderSilos() {
   const silos = M.silos, codes = silos.map(s => s.code);
@@ -1939,10 +1945,11 @@ function drawSiloChart() {
   const S = M && M.siloDe[selSilo], T = S && S.T, cv = $("#chSilo");
   if (charts.silo) { charts.silo.destroy(); charts.silo = null; }
   if (!T || !T.series.length || !cv || typeof Chart === "undefined") return;
-  const c = chartColors(), labels = T.series.map(s => s.d.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"}));
+  const ser = T.series.slice(-5);
+  const c = chartColors(), labels = ser.map(s => s.d.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"}));
   charts.silo = new Chart(cv, {type: "line", data: {labels, datasets: [
-    {label: "Máxima", data: T.series.map(s => +s.max.toFixed(1)), borderColor: c.s2, backgroundColor: c.s2, borderWidth: 2, pointRadius: 3, tension: .2},
-    {label: "Média", data: T.series.map(s => +s.avg.toFixed(1)), borderColor: c.s1, backgroundColor: c.s1, borderWidth: 2, pointRadius: 3, tension: .2},
+    {label: "Máxima", data: ser.map(s => +s.max.toFixed(1)), borderColor: c.s2, backgroundColor: c.s2, borderWidth: 2, pointRadius: 3, tension: .2},
+    {label: "Média", data: ser.map(s => +s.avg.toFixed(1)), borderColor: c.s1, backgroundColor: c.s1, borderWidth: 2, pointRadius: 3, tension: .2},
     {label: `Limite crítico ${M.C.tCrit} °C`, data: labels.map(() => M.C.tCrit), borderColor: c.crit, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0},
     {label: `Atenção ${M.C.tAtt} °C`, data: labels.map(() => M.C.tAtt), borderColor: c.warn, borderDash: [2, 4], borderWidth: 1.5, pointRadius: 0},
   ]}, options: {responsive: true, maintainAspectRatio: false, interaction: {mode: "index", intersect: false},
@@ -2056,9 +2063,9 @@ function renderEstoque() {
 function drawEstChart() {
   const cv = $("#chEst"); if (charts.est) { charts.est.destroy(); charts.est = null; }
   if (!cv || typeof Chart === "undefined" || !M || M.est.hist.length < 2) return;
-  const c = chartColors(), cols = [c.s1, c.s2, c.s3], codes = [...new Set(M.est.hist.flatMap(h => h.armazens.map(a => a.code)))];
+  const c = chartColors(), cols = [c.s1, c.s2, c.s3, "#8e5bd0", "#c2185b", "#00897b"], codes = [...new Set(M.est.hist.flatMap(h => h.armazens.map(a => a.code)))];
   const labels = M.est.hist.map(h => h.ate ? h.ate.toLocaleDateString("pt-BR", {month: "2-digit", year: "2-digit"}) : "?");
-  charts.est = new Chart(cv, {type: "bar", data: {labels, datasets: codes.slice(0, 3).map((code, i) => ({label: code, data: M.est.hist.map(h => +(((h.armazens.find(a => a.code === code) || {}).t || 0).toFixed(1))), backgroundColor: cols[i], borderRadius: 4, maxBarThickness: 28}))},
+  charts.est = new Chart(cv, {type: "bar", data: {labels, datasets: codes.slice(0, 6).map((code, i) => ({label: code, data: M.est.hist.map(h => +(((h.armazens.find(a => a.code === code) || {}).t || 0).toFixed(1))), backgroundColor: cols[i], borderRadius: 4, maxBarThickness: 28}))},
     options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {labels: {color: c.text, boxWidth: 14}}, tooltip: {callbacks: {label: x => `${x.dataset.label}: ${fmtN(x.parsed.y)} t`}}},
       scales: {x: {ticks: {color: c.text}, grid: {display: false}}, y: {ticks: {color: c.text, callback: v => fmtN(v, 0) + " t"}, grid: {color: c.grid}, beginAtZero: true}}}});
 }
@@ -3286,7 +3293,7 @@ function demoDados() {
 
 /* ============================================================ entrada de dados: pasta vinculada, arquivos avulsos, exemplo */
 const FS_OK = "showDirectoryPicker" in window;
-const CACHE_V = "2.2";            // mudar quando os leitores de documentos mudarem
+const CACHE_V = "2.3";            // mudar quando os leitores de documentos mudarem
 let DIR = null, lastSig = "", syncing = false;
 const docCache = new Map();       // "caminho|tamanho|data" → {tipo, dado}
 const isSvg = n => /\.svg$/i.test(n);
