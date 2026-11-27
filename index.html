@@ -640,7 +640,7 @@ async function pdfRead(buf) {
 function tipoPdf(pd) {
   const t = pd.flat + " " + pd.text;
   if (/Relat[óo]rio\s+de\s+Termometria/i.test(t)) return "term";
-  if (/Controle Fiscal Di[áa]rio de Estoque/i.test(t)) return "estoque";
+  if (/Controle Fiscal Di[áa]rio de Estoque/i.test(t) || /Demonstrativo de Estoque e Faturamento/i.test(t)) return "estoque";
   if (/DEMONSTRATIVO DAS OPERA[ÇC][ÕO]ES FITOSSANIT[ÁA]RIAS/i.test(t)) return "dof";
   if (/DEMONSTRATIVO DE EXPOSI[ÇC][ÃA]O A PRODUTOS QU[ÍI]MICOS/i.test(t)) return "depq";
   if (/CERTIFICADO DE\s+CLASSIFICA[ÇC][ÃA]O/i.test(t)) return "cert";
@@ -697,7 +697,62 @@ function parseTerm(pd, name) {
 }
 
 /* ---- SAAGRA: Controle Fiscal Diário de Estoque por C.P.E. ---- */
+/* Junta os demonstrativos por armazém num relatório por mês. Em cada mês, armazém sem demonstrativo daquele mês
+   usa o seu demonstrativo mais recente anterior (e isso é avisado). Relatórios do SAAGRA (todos os armazéns) seguem como antes. */
+function consolidarEstoque(lista) {
+  const saagra = lista.filter(r => !r.porArmazem), dem = lista.filter(r => r.porArmazem);
+  const meses = [...new Set(dem.map(r => r.ate))].sort();
+  const nomes = [...new Set(dem.map(r => r.armazens[0].nome))].sort((a, b) => a.localeCompare(b, "pt-BR", {numeric: true}));
+  const porMes = meses.map(ate => {
+    const arms = [], defas = [];
+    nomes.forEach(n => {
+      const r = dem.filter(x => x.armazens[0].nome === n && x.ate <= ate).sort((a, b) => a.ate.localeCompare(b.ate)).pop();
+      if (!r) return;
+      arms.push({...r.armazens[0], mesRef: r.ate});
+      if (r.ate !== ate) defas.push(n);
+    });
+    const doMes = dem.filter(x => x.ate === ate);
+    return {file: doMes.map(x => x.file).join(", "), porArmazem: true, fonte: "Demonstrativo de Estoque e Faturamento", de: doMes[0].de, ate,
+      emitido: doMes.map(x => x.emitido).filter(Boolean).sort().pop() || null, armazens: arms, armazensMes: arms.filter(a => a.mesRef === ate), defas, avisos: doMes.flatMap(x => x.avisos)};
+  });
+  return [...saagra, ...porMes].sort((a, b) => String(a.ate || "").localeCompare(String(b.ate || "")));
+}
+/* ---- Demonstrativo de Estoque e Faturamento (um arquivo por armazém e por mês) ---- */
+const MESES_BR = ["JANEIRO", "FEVEREIRO", "MARCO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"];
+function parseDemonstrativo(pd, name) {
+  const T = pd.pages.flat().map(L => L.text);
+  const all = T.join("\n"); let m;
+  const cab = all.match(/Demonstrativo de Estoque e Faturamento\s*-\s*C\.D\.A\.\s*([\d.\-]+)\s*-\s*Armaz[ée]m\s*0*(\d+)[^\n]*?-\s*([A-ZÇÃ]+)\s*\/\s*(\d{4})/i);
+  if (!cab) return null;
+  const mi = MESES_BR.indexOf(cab[3].toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+  if (mi < 0) return null;
+  const y = +cab[4], de = new Date(y, mi, 1), ate = new Date(y, mi + 1, 0);
+  const emit = (m = all.match(/Emitido em:\s*(\d\d\/\d\d\/\d{4})/i)) ? brToIso(m[1]) : null;
+  const nome = "Armazém " + (+cab[2]);
+  const arm = {cda: cab[1].replace(/\D/g, ""), nome, itens: [], total: null, cap: {granel: null, ens: null}, ocup: null, ocupMedio: null, terceirosKg: null, governoKg: null};
+  const N = "-?\\d[\\d.]*(?:,\\d+)?";
+  const reItem = new RegExp(`^(\\d{2,4})\\s+(\\d{3}\\.\\d{2}\\.\\d{2})\\s+(.+?)\\s+(\\S+)((?:\\s+${N}){8})\\s*$`);
+  const obj = n => ({ant: {vol: n[0], kg: n[1], rs: null}, ent: {vol: n[2], kg: n[3]}, sai: {vol: n[4], kg: n[5]}, saldo: {vol: n[6], kg: n[7], rs: null}});
+  const nums = s => s.trim().split(/\s+/).map(numBR);
+  T.forEach((t, k) => {
+    if ((m = t.match(reItem))) arm.itens.push({dep: m[1], cod: m[2], produto: m[3].trim() + (/^(DIV|DIVERSAS?)$/i.test(m[4]) ? "" : " – safra " + m[4]), safra: m[4], ...obj(nums(m[5]))});
+    else if (/TOTAL DA MOVIMENTA[ÇC][ÃA]O DOS ESTOQUES/i.test(t) && (m = t.match(new RegExp(`((?:\\s+${N}){8})\\s*$`)))) arm.total = obj(nums(m[1]));
+    else if (/Saldo de Terceiros/i.test(t)) { const l = (T.slice(k + 1, k + 4).find(x => /^\s*-?\d[\d.,]*(\s+-?\d[\d.,]*){3}\s*$/.test(x)) || "").trim(); if (l) { const v = nums(l); arm.terceirosKg = v[1]; arm.governoKg = v[3]; } }
+    if ((m = t.match(/Cap\.\s*Granel\.*:\s*([\d.,]+)\s*TON/i))) arm.cap.granel = numBR(m[1]);
+    if ((m = t.match(/Cap\.\s*Ensacados\.*:\s*([\d.,]+)\s*TON/i))) arm.cap.ens = numBR(m[1]);
+    if ((m = t.match(/[ÍI]ndice de Ocupa[çc][ãa]o M[ée]dio\.*:\s*([\d.,]+)\s*%/i))) arm.ocupMedio = numBR(m[1]);
+    else if ((m = t.match(/[ÍI]ndice de Ocupa[çc][ãa]o\.*:\s*([\d.,]+)\s*%/i))) arm.ocup = numBR(m[1]);
+  });
+  const out = {file: name, porArmazem: true, fonte: "Demonstrativo de Estoque e Faturamento", de: isoDia(de), ate: isoDia(ate), emitido: emit, armazens: [arm], avisos: []};
+  arm.itens.forEach(i => { if (Math.abs(i.ant.kg + i.ent.kg - i.sai.kg - i.saldo.kg) > 0.6) out.avisos.push(`${nome} · ${i.produto}: anterior + entradas − saídas (${fmtN((i.ant.kg + i.ent.kg - i.sai.kg) / 1000, 3)} t) difere do saldo (${fmtN(i.saldo.kg / 1000, 3)} t).`); });
+  const soma = arm.itens.reduce((s, i) => s + i.saldo.kg, 0);
+  if (arm.total && Math.abs(soma - arm.total.saldo.kg) > 1) out.avisos.push(`${nome} (${cab[3]}/${y}): soma dos produtos lidos (${fmtN(soma / 1000, 3)} t) difere do total do demonstrativo (${fmtN(arm.total.saldo.kg / 1000, 3)} t). Conferir a leitura.`);
+  if (!arm.total && arm.itens.length) out.avisos.push(`${nome} (${cab[3]}/${y}): linha de total não encontrada.`);
+  return out;
+}
+
 function parseEstoque(pd, name) {
+  if (/Demonstrativo de Estoque e Faturamento/i.test(pd.flat + " " + pd.text)) return parseDemonstrativo(pd, name);
   const out = {file: name, de: null, ate: null, emitido: null, armazens: [], avisos: []};
   let cur = null, m;
   const NUMS = /((?:\s+-?\d[\d.]*(?:,\d+)?){12})\s*$/;
@@ -1104,29 +1159,30 @@ function buildModel() {
     nr33Meses: cfg("validadedanr33meses", 12), nr35Meses: cfg("validadedanr35meses", 24), asoMeses: cfg("validadedoasomeses", 12),
     avisoInset: cfg("avisodevalidadedeinseticidadias", 120), umidMax: cfg("umidademaximarecomendada", 14),
     /* capacidade dos silos: nominal (cilindro cheio e nivelado) corrigida pelo cone formado pelos grãos no topo */
-    capNominal: cfg(norm("Capacidade nominal do silo (t)"), null), altSilo: cfg(norm("Altura do cilindro do silo (m)"), 19), diamSilo: cfg(norm("Diâmetro interno do silo (m)"), null),
+    capNominal: cfg(norm("Capacidade nominal do silo (t)"), null), altSilo: cfg(norm("Altura do cilindro do silo (m)"), 17.92), diamSilo: cfg(norm("Diâmetro interno do silo (m)"), null),
     densGrao: cfg(norm("Massa específica do grão (t/m³)"), 0.75), angRepouso: cfg(norm("Ângulo de repouso do grão (°)"), 35),
   };
 
-  /* ---------- estoque (SAAGRA) ---------- */
-  const reps = DATA.estoque.slice().sort((a, b) => String(a.ate || "").localeCompare(String(b.ate || "")));
+  /* ---------- estoque (SAAGRA ou Demonstrativos por armazém) ---------- */
+  const reps = consolidarEstoque(DATA.estoque);
   const rep = reps.length ? reps[reps.length - 1] : null;
   const nomeGranel = (mapa && mapa.armazemDosSilos) || null;
   const mkArm = a => {
     const itens = a.itens.map(i => ({...i, t: i.saldo.kg / 1000}));
     const soma = f => a.itens.reduce((s, i) => s + (f(i) || 0), 0);
-    return {code: a.nome, cda: a.cda, itens, saldoT: soma(i => i.saldo.kg) / 1000, antT: soma(i => i.ant.kg) / 1000, entT: soma(i => i.ent.kg) / 1000, saiT: soma(i => i.sai.kg) / 1000, valor: soma(i => i.saldo.rs),
+    return {code: a.nome, cda: a.cda, cap: a.cap || null, ocup: a.ocup ?? null, mesRef: a.mesRef || null, itens, saldoT: soma(i => i.saldo.kg) / 1000, antT: soma(i => i.ant.kg) / 1000, entT: soma(i => i.ent.kg) / 1000, saiT: soma(i => i.sai.kg) / 1000, valor: soma(i => i.saldo.rs),
       granel: nomeGranel ? a.nome === nomeGranel : a.itens.some(i => /granel/i.test(i.produto))};
   };
   const armazens = rep ? rep.armazens.map(mkArm) : [];
   const armGranel = armazens.find(a => a.granel) || null;
   const est = {rep, de: rep ? toDate(rep.de) : null, ate: rep ? toDate(rep.ate) : null, emitido: rep ? toDate(rep.emitido) : null,
-    totalT: armazens.reduce((s, a) => s + a.saldoT, 0), valor: armazens.reduce((s, a) => s + a.valor, 0), entT: armazens.reduce((s, a) => s + a.entT, 0), saiT: armazens.reduce((s, a) => s + a.saiT, 0),
-    hist: reps.map(r => ({ate: toDate(r.ate), armazens: r.armazens.map(a => ({code: a.nome, t: a.itens.reduce((s, i) => s + i.saldo.kg, 0) / 1000}))}))};
+    fonte: rep ? rep.fonte || "SAAGRA – Controle Fiscal Diário de Estoque por C.P.E." : null, defas: rep ? rep.defas || [] : [],
+    totalT: armazens.reduce((s, a) => s + a.saldoT, 0), valor: armazens.some(a => a.itens.some(i => i.saldo.rs != null)) ? armazens.reduce((s, a) => s + a.valor, 0) : null, entT: armazens.filter(a => !a.mesRef || a.mesRef === rep.ate).reduce((s, a) => s + a.entT, 0), saiT: armazens.filter(a => !a.mesRef || a.mesRef === rep.ate).reduce((s, a) => s + a.saiT, 0),
+    hist: reps.map(r => ({ate: toDate(r.ate), armazens: (r.armazensMes || r.armazens).map(a => ({code: a.nome, t: a.itens.reduce((s, i) => s + i.saldo.kg, 0) / 1000}))}))};
   if (rep) {
     rep.avisos.forEach(a => dq.push("Controle de Estoque: " + a));
     const idade = est.ate ? daysBetween(est.ate, NOW) : null;
-    if (idade != null && idade > 45) addA("info", "Estoque", `Controle de Estoque mais recente é de ${fmtD(est.ate)} (${idade} dias)`, "Emitir no SAAGRA o Controle Fiscal Diário de Estoque por C.P.E. do último mês e salvar na pasta Controle_de_Estoque.", "estoque");
+    if (idade != null && idade > 45) addA("info", "Estoque", `Controle de Estoque mais recente é de ${fmtD(est.ate)} (${idade} dias)`, "Emitir o Demonstrativo de Estoque e Faturamento de cada armazém do último mês e salvar na pasta Controle_de_Estoque.", "estoque");
   }
 
   /* ---------- ocupação das quadras dos armazéns (vale a data mais recente de cada armazém) ---------- */
@@ -1160,7 +1216,7 @@ function buildModel() {
   const capSilo = n => {
     /* nominal: informada (aba Locais ou Config) ou calculada pela geometria do cilindro (área × altura × massa específica) */
     const ms = mapa && mapa.silos ? mapa.silos.find(s => +s.n === n) : null;
-    const d = C.diamSilo || (ms && ms.d) || 14.8, r = d / 2, A = Math.PI * r * r, rho = C.densGrao;
+    const d = C.diamSilo || ((ms && ms.d) || 14.8) - 0.4 /* parede de 20 cm: o croqui dá o diâmetro externo */, r = d / 2, A = Math.PI * r * r, rho = C.densGrao;
     const inf = capDe["Silo " + n] || C.capNominal, fonteCap = capDe["Silo " + n] ? "locais" : C.capNominal ? "config" : "geometria";
     const nominal = inf || rho * A * C.altSilo, H = nominal / rho / A;
     const hc = Math.min(H, r * Math.tan(C.angRepouso * Math.PI / 180)), vazio = 2 / 3 * A * hc, ef = nominal - rho * vazio;
@@ -1177,7 +1233,7 @@ function buildModel() {
   const capTot = silos.reduce((s, x) => s + (x.capEf || 0), 0);
   if (armGranel && ocLin.length && silos.length) {
     const tCap = silos.reduce((s, x) => s + (x.t || 0), 0), dif = armGranel.saldoT - tCap;
-    if (armGranel.saldoT > capTot * 1.02) addA("warn", "Estoque", `${armGranel.code}: o SAAGRA registra ${fmtT(armGranel.saldoT, 0)}, acima da capacidade efetiva dos ${silos.length} silos (${fmtT(capTot, 0)})`, `A capacidade efetiva considera ${fmtT(silos[0].capI.nominal, 0)} nominais por silo, massa específica de ${fmtN(C.densGrao, 2)} t/m³ e cone de grãos com ângulo de repouso de ${fmtN(C.angRepouso, 0)}°. Conferir os parâmetros na aba Config e fazer a cubagem dos silos para confrontar o estoque físico com o SAAGRA.`, "estoque");
+    if (armGranel.saldoT > capTot * 1.02) addA("warn", "Estoque", `${armGranel.code}: o controle de estoque registra ${fmtT(armGranel.saldoT, 0)}, acima da capacidade efetiva dos ${silos.length} silos (${fmtT(capTot, 0)})`, `A capacidade efetiva considera ${fmtT(silos[0].capI.nominal, 0)} nominais por silo, massa específica de ${fmtN(C.densGrao, 2)} t/m³ e cone de grãos com ângulo de repouso de ${fmtN(C.angRepouso, 0)}°. Conferir os parâmetros na aba Config e fazer a cubagem dos silos para confrontar o estoque físico com o SAAGRA.`, "estoque");
     if (armGranel.saldoT > 1 && Math.abs(dif) / armGranel.saldoT > 0.15) addA("warn", "Estoque", `Silos: pela planilha de ocupação haveria ≈ ${fmtT(tCap, 0)}; o SAAGRA registra ${fmtT(armGranel.saldoT, 0)} (diferença de ${fmtT(Math.abs(dif), 0)}, ≈ ${fmtN(Math.abs(dif) / (capTot / silos.length), 1)} silo(s) cheio(s))`, "Atualizar a planilha de ocupação dos silos. Se a diferença continuar, fazer a cubagem (medição do nível de grãos em cada silo) para confrontar o estoque físico com o saldo do SAAGRA.", "estoque");
   }
 
@@ -1708,7 +1764,7 @@ function renderGeral() {
   const fontes = [
     ["Termometria (PDF diário)", DATA.term.length, DATA.term.length ? "última leitura em " + fmtDH(new Date(Math.max(...DATA.term.map(t => +new Date(t.date))))) + (M.termRel.length ? (M.termRel.some(t => t.check && t.check.prob.length) ? " · conferência com divergência" : M.termRel.every(t => t.check) ? ` · ${M.termRel.reduce((a, t) => a + t.n, 0)} valores conferidos` : "") : "") : null, "confiab"],
     ["Ocupação dos silos (planilha)", DATA.ocup.length, M.ocLin.length ? "atualizada em " + fmtD(M.ocLin[M.ocLin.length - 1].d) : null, "silos"],
-    ["Controle de Estoque (SAAGRA)", DATA.estoque.length, M.est.ate ? "posição de " + fmtD(M.est.ate) : null, "estoque"],
+    ["Controle de Estoque", DATA.estoque.length, M.est.ate ? "posição de " + fmtD(M.est.ate) : null, "estoque"],
     ["DOF", DATA.dof.length, M.fito.mesDof ? "mês " + mesLabel(M.fito.mesDof) : null, "fito"],
     ["DEPQ", DATA.depq.length, M.fito.mesDepq ? "mês " + mesLabel(M.fito.mesDepq) : null, "pessoal"],
     ["Certificados de classificação", DATA.certs.length, DATA.certs.length ? DATA.certs.length + " laudo(s)" : null, "qualidade"],
@@ -1721,7 +1777,7 @@ function renderGeral() {
   $("#v-geral").innerHTML = `
     <h2>Situação em ${fmtD(NOW)}</h2>
     <div class="grid g-kpi">
-      ${kpi("ok", "Estoque total", M.est.rep ? fmtN(M.est.totalT, 0) + " t" : "–", M.est.rep ? `${fmtR(M.est.valor)} · posição de ${fmtD(M.est.ate)}` : "sem Controle de Estoque", "estoque")}
+      ${kpi("ok", "Estoque total", M.est.rep ? fmtN(M.est.totalT, 0) + " t" : "–", M.est.rep ? `${M.est.valor != null ? fmtR(M.est.valor) + " · " : ""}posição de ${fmtD(M.est.ate)}` : "sem Controle de Estoque", "estoque")}
       ${kpi(tCrit ? "crit" : tAl.length ? "warn" : "ok", "Silos com alerta térmico", tAl.length, `${tCrit ? tCrit + " crítico(s) · " : ""}${ativos.length} silo(s) com leitura de termometria`, "silos")}
       ${kpi(offC ? "warn" : "ok", "Cabos de termometria sem leitura", totC ? `${offC} de ${totC}` : "–", "ver confiabilidade", "confiab")}
       ${kpi(expA ? "crit" : expP ? "warn" : "ok", "Expurgos atrasados", expA, `${expP} previsto(s) para este mês`, "fito")}
@@ -1732,11 +1788,11 @@ function renderGeral() {
       ${M.pends.length ? kpi(pAb.some(p => p.atraso > 0) ? "crit" : pAb.length ? "warn" : "ok", "Pendências abertas", pAb.length, `${pAb.filter(p => p.atraso > 0).length} com prazo vencido`, "manut") : ""}
     </div>
     <h2>Silos</h2>
-    <p class="sub">${M.armGranel ? `${esc(M.armGranel.code)}: ${fmtT(M.armGranel.saldoT, 0)} a granel (SAAGRA, ${fmtD(M.est.ate)}).` : ""} ${M.ocLin.length ? `Ocupação informada em ${fmtD(M.ocLin[M.ocLin.length - 1].d)}.` : "Ocupação dos silos ainda não informada: salve a planilha de ocupação na pasta."} Toque no silo para ver a termometria.</p>
+    <p class="sub">${M.armGranel ? `${esc(M.armGranel.code)}: ${fmtT(M.armGranel.saldoT, 0)} a granel (controle de estoque, ${fmtD(M.est.ate)}).` : ""} ${M.ocLin.length ? `Ocupação informada em ${fmtD(M.ocLin[M.ocLin.length - 1].d)}.` : "Ocupação dos silos ainda não informada: salve a planilha de ocupação na pasta."} Toque no silo para ver a termometria.</p>
     <div class="grid g-silos">${S.map(siloCard).join("") || '<div class="empty">Nenhum silo identificado. Carregue os relatórios de termometria ou a planilha de ocupação.</div>'}</div>
     <h2>Armazéns</h2>
     <div class="grid g-2">${armazensResumo().map(r => `<button class="card silo" data-go="estoque"><div class="hd"><span class="nm">${esc(r.nome)}</span>${r.a ? badge("ok", fmtN(r.a.saldoT, 0) + " t") : badge("mut", "sem saldo no SAAGRA")}</div>
-      ${r.a ? `<div class="tt">${r.top.length} produto(s) com saldo · ${fmtR(r.a.valor)}</div><div class="pr">${esc(r.top.slice(0, 4).map(i => `${titulo(i.produto)} (${fmtN(i.t, 0)} t)`).join(" · ") || "—")}${r.top.length > 4 ? ` · + ${r.top.length - 4}` : ""}</div>` : ""}
+      ${r.a ? `<div class="tt">${r.top.length} produto(s) com saldo${M.est.valor != null ? " · " + fmtR(r.a.valor) : ""}</div><div class="pr">${esc(r.top.slice(0, 4).map(i => `${titulo(i.produto)} (${fmtN(i.t, 0)} t)`).join(" · ") || "—")}${r.top.length > 4 ? ` · + ${r.top.length - 4}` : ""}</div>` : ""}
       ${r.qs ? `<div class="tt"><b>${r.qs.n} quadra(s):</b> ${esc(r.qs.txt)}</div>` : ""}</button>`).join("") || '<div class="empty">Sem Controle de Estoque carregado.</div>'}</div>
     <h2>Pontos de atenção <span class="h2n">${al.length}</span></h2>
     <p class="sub">Do mais grave para o menos grave. Clique no item para ver a providência.</p>
@@ -1794,6 +1850,13 @@ function heatHTML(T, dk) {
     <div class="legend"><span><i style="background:${tempColor(16)}"></i>&lt; 18 °C</span><span><i style="background:${tempColor(21)}"></i>18–${C.tAtt - 2} °C</span><span><i style="background:${tempColor(C.tAtt)}"></i>≥ ${C.tAtt} °C atenção</span><span><i style="background:${tempColor(C.tCrit)}"></i>≥ ${C.tCrit} °C crítico</span>${Object.keys(fora).length ? '<span><i class="ar"></i>ar (acima do nível informado)</span>' : ""}
     <span>${heatModo === "pdf" ? "Mesma disposição do relatório: cada linha é um cabo e cada coluna um sensor, da base para o topo." : "Corte do silo: linhas de cima para baixo = do topo para a base."} Os números são os do relatório; as cores seguem os limites do painel (${C.tAtt} e ${C.tCrit} °C), não as cores do PDF.${ult ? " Número menor = variação desde a leitura anterior." : ""} Contorno vermelho = crítico. "–" = sem valor no relatório. Tracejado laranja = leitura implausível; tracejado azul = descalibrado; pontilhado = leitura suspeita.</span></div>`;
 }
+/* informa quantas leituras entram no gráfico e quantos relatórios ficaram fora do período */
+function notaPeriodoTerm(T) {
+  const lim = M.C.histDias, agora = new Date();
+  const fora = DATA.term.filter(r => r.date && daysBetween(new Date(r.date), agora) > lim).length;
+  const n = T && T.raw ? Object.keys(T.raw).length : 0;
+  return `<p class="note" style="margin:8px 0 0">${n} leitura(s) deste silo nos últimos ${lim} dias.${fora ? ` ${fora} relatório(s) com mais de ${lim} dias ficaram fora do gráfico; para incluí-los, aumente "Dias de histórico da termometria" na aba Config da planilha de cadastros.` : ""} Cada silo mostra só os dias em que aparece no relatório.</p>`;
+}
 function renderSilos() {
   const silos = M.silos, codes = silos.map(s => s.code);
   if (!selSilo || !codes.includes(selSilo)) {
@@ -1827,7 +1890,7 @@ function renderSilos() {
           <dt>Última aeração</dt><dd>${aer[0] ? `${fmtD(aer[0].d)} · ${esc(aer[0].tipo || "")}${aer[0].h != null ? " · " + fmtN(aer[0].h) + " h" : ""}` : "sem registro"}</dd>
         </dl>
       </div>
-      <div class="card"><h3>Evolução da temperatura</h3><div class="chartbox"><canvas id="chSilo" aria-label="Temperatura média e máxima por leitura"></canvas></div></div>
+      <div class="card"><h3>Evolução da temperatura</h3><div class="chartbox"><canvas id="chSilo" aria-label="Temperatura média e máxima por leitura"></canvas></div>${notaPeriodoTerm(T)}</div>
     </div>
     <h2>Mapa de temperaturas — ${esc(selSilo)}</h2>
     ${T ? `<div class="toolbar"><label>Leitura <select id="selLeit">${T.dates.slice().reverse().map(dk => `<option value="${dk}"${dk === dkSel ? " selected" : ""}>${T.repD[dk] ? fmtDH(T.repD[dk].d) : fmtD(new Date(dk))}${dk === T.lastDk ? " (mais recente)" : ""}</option>`).join("")}</select></label>
@@ -1962,31 +2025,31 @@ function capacidadeHTML() {
       <li>Capacidade efetiva por silo: ${fmtT(c.nominal, 0)} − ${fmtT(c.vazio * c.rho, 0)} ≈ <b>${fmtT(c.ef, 0)}</b> (${f(c.fator * 100, 0)}% da nominal). Total dos ${M.silos.length} silos: <b>${fmtT(M.capTot, 0)}</b>.</li>
       <li>Quantidade estimada = capacidade efetiva × ocupação informada na planilha (100% = silo cheio até onde o cone permite).</li>
     </ol>
-    <p class="note">Diâmetro tirado da área de 171,87 m² anotada no croqui da UA${geo ? `; altura do cilindro de ${f(c.H)} m <b>estimada</b> pela proporção altura/diâmetro dos silos nas fotos (faixa provável de 17,5 a 21 m, o que dá ±10% na capacidade)` : ""}. Massa específica de 750 kg/m³ e ângulo de repouso de cerca de 35° para milho com 13% de umidade, conforme o material técnico do projeto; soja e trigo têm outros valores. Para confirmar, informe na aba Config a altura e o diâmetro internos reais (projeto dos silos ou medição) ou a capacidade de projeto.</p></div>`;
+    <p class="note">Diâmetro interno = diâmetro externo do croqui (área de 171,87 m², ≈ 14,79 m) menos a parede de 20 cm dos dois lados${geo ? `; altura do cilindro de ${f(c.H)} m informada pelo RT` : ""}. Massa específica de 750 kg/m³ e ângulo de repouso de cerca de 35° para milho com 13% de umidade, conforme o material técnico do projeto; soja e trigo têm outros valores. Diâmetro, altura e capacidade de projeto podem ser ajustados na aba Config da planilha de cadastros.</p></div>`;
 }
 function renderEstoque() {
-  if (!M.est.rep) { $("#v-estoque").innerHTML = `<h2>Estoque</h2><div class="empty">Nenhum Controle de Estoque carregado. Emita no SAAGRA o relatório "Controle Fiscal Diário de Estoque por C.P.E." (todos os armazéns, mês fechado) em PDF e salve na pasta Controle_de_Estoque.</div>`; return; }
-  const linha = i => `<tr><td>${esc(titulo(i.produto))}<div class="note" style="margin:0">${esc(i.cod)}</div></td><td class="n">${fmtN(i.ant.kg / 1000, 3)}</td><td class="n">${i.ent.kg ? "+" + fmtN(i.ent.kg / 1000, 3) : "–"}</td><td class="n">${i.sai.kg ? "−" + fmtN(i.sai.kg / 1000, 3) : "–"}</td><td class="n"><b>${fmtN(i.t, 3)}</b></td><td class="n">${i.saldo.vol ? fmtN(i.saldo.vol, 0) : "–"}</td><td class="n">${fmtR(i.saldo.rs)}</td></tr>`;
+  if (!M.est.rep) { $("#v-estoque").innerHTML = `<h2>Estoque</h2><div class="empty">Nenhum Controle de Estoque carregado. Salve na pasta Controle_de_Estoque os PDFs do "Demonstrativo de Estoque e Faturamento" de cada armazém (um por mês).</div>`; return; }
+  const linha = i => `<tr><td>${esc(titulo(i.produto))}<div class="note" style="margin:0">${esc(i.cod)}</div></td><td class="n">${fmtN(i.ant.kg / 1000, 3)}</td><td class="n">${i.ent.kg ? "+" + fmtN(i.ent.kg / 1000, 3) : "–"}</td><td class="n">${i.sai.kg ? "−" + fmtN(i.sai.kg / 1000, 3) : "–"}</td><td class="n"><b>${fmtN(i.t, 3)}</b></td><td class="n">${i.saldo.vol ? fmtN(i.saldo.vol, 0) : "–"}</td>${M.est.valor != null ? `<td class="n">${fmtR(i.saldo.rs)}</td>` : ""}</tr>`;
   $("#v-estoque").innerHTML = `
     <h2>Estoque — posição de ${fmtD(M.est.ate)}</h2>
-    <p class="sub">Fonte: SAAGRA, Controle Fiscal Diário de Estoque por C.P.E., período de ${fmtD(M.est.de)} a ${fmtD(M.est.ate)}, emitido em ${fmtD(M.est.emitido)}. Quantidades em toneladas.</p>
+    <p class="sub">Fonte: ${esc(M.est.fonte)}, período de ${fmtD(M.est.de)} a ${fmtD(M.est.ate)}, emitido em ${fmtD(M.est.emitido)}. Quantidades em toneladas.${M.est.defas.length ? ` <b>Sem demonstrativo deste mês:</b> ${esc(M.est.defas.join(", "))} (usado o mês mais recente disponível).` : ""}</p>
     <div class="grid g-kpi">
-      ${kpi("ok", "Estoque total", fmtN(M.est.totalT, 0) + " t", fmtR(M.est.valor) + " (valor fiscal)")}
-      ${kpi("ok", "Entradas no período", "+" + fmtN(M.est.entT, 0) + " t", "todos os armazéns")}
-      ${kpi("ok", "Saídas no período", "−" + fmtN(M.est.saiT, 0) + " t", "todos os armazéns")}
-      ${M.armazens.map(a => kpi("ok", a.code, fmtN(a.saldoT, 0) + " t", `${a.itens.filter(i => i.t > 0.0005).length} produto(s) · ${fmtR(a.valor)}`)).join("")}
+      ${kpi("ok", "Estoque total", fmtN(M.est.totalT, 0) + " t", M.est.valor != null ? fmtR(M.est.valor) + " (valor fiscal)" : "todos os armazéns")}
+      ${kpi("ok", "Entradas no período", "+" + fmtN(M.est.entT, 0) + " t", M.est.defas.length ? "armazéns com demonstrativo do mês" : "todos os armazéns")}
+      ${kpi("ok", "Saídas no período", "−" + fmtN(M.est.saiT, 0) + " t", M.est.defas.length ? "armazéns com demonstrativo do mês" : "todos os armazéns")}
+      ${M.armazens.map(a => kpi("ok", a.code, fmtN(a.saldoT, 0) + " t", `${a.itens.filter(i => i.t > 0.0005).length} produto(s)${M.est.valor != null ? " · " + fmtR(a.valor) : a.ocup != null ? " · ocupação " + fmtN(a.ocup, 2) + "%" : ""}`)).join("")}
     </div>
     ${M.est.hist.length > 1 ? `<h2>Evolução do saldo por armazém</h2><div class="card"><div class="chartbox"><canvas id="chEst" aria-label="Saldo por armazém em cada relatório"></canvas></div></div>` : ""}
     ${armazensResumo().filter(r => r.qs).length ? `<h2>Quadras dos armazéns</h2><p class="sub">Conforme a planilha de ocupação dos armazéns (linha de data mais recente de cada armazém).</p><div class="grid g-2">${armazensResumo().filter(r => r.qs).map(r => `<div class="card"><h3>${esc(r.nome)}</h3><p class="note" style="margin:0 0 6px">Planilha de ${fmtD(toDate(r.qs.oc.data))}${r.c ? ` · <a href="#" data-croqui="${esc(r.c.id)}">croqui com as medidas</a>` : ""}</p><div class="tbl-wrap"><table><thead><tr><th>Quadra</th><th>Produto(s)</th></tr></thead><tbody>${(Object.keys(r.qs.oc.q).length > 14 ? Object.entries(r.qs.por).map(([t, qs]) => [faixaQ(qs), t === "sem produto informado" ? [] : t.split(" / ")]) : Object.entries(r.qs.oc.q).sort((x, y) => +x[0].slice(1) - +y[0].slice(1))).map(([q, ps]) => `<tr><td><b>${esc(q)}</b></td><td>${ps.length ? ps.map(p => `<span class="chip" style="border-left:6px solid ${corProduto(p)}">${esc(p)}</span>`).join(" ") : '<span class="note">sem produto informado</span>'}</td></tr>`).join("")}</tbody></table></div></div>`).join("")}</div>` : ""}
     ${M.armazens.map(a => `
       <h2>${esc(a.code)}${a.granel ? " — silos (granel)" : ""}</h2>
-      <p class="sub">C.D.A. ${esc(a.cda)} · saldo de ${fmtT(a.saldoT, 3)} · entradas ${fmtT(a.entT)} · saídas ${fmtT(a.saiT)}.</p>
-      <div class="tbl-wrap"><table><thead><tr><th>Produto</th><th class="n">Anterior</th><th class="n">Entrada</th><th class="n">Saída</th><th class="n">Saldo (t)</th><th class="n">Volumes</th><th class="n">Valor fiscal</th></tr></thead><tbody>
+      <p class="sub">C.D.A. ${esc(a.cda)} · saldo de ${fmtT(a.saldoT, 3)} · entradas ${fmtT(a.entT)} · saídas ${fmtT(a.saiT)}${a.cap ? ` · capacidade ${[a.cap.ens ? fmtN(a.cap.ens, 0) + " t ensacados" : "", a.cap.granel ? fmtN(a.cap.granel, 0) + " t granel" : ""].filter(Boolean).join(" + ") || "não informada"}` : ""}${a.ocup != null ? ` · índice de ocupação ${fmtN(a.ocup, 2)}%` : ""}${a.mesRef && a.mesRef !== isoDia(M.est.ate) ? ` · <b>demonstrativo de ${fmtD(toDate(a.mesRef))}</b>` : ""}.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>Produto</th><th class="n">Anterior</th><th class="n">Entrada</th><th class="n">Saída</th><th class="n">Saldo (t)</th><th class="n">Volumes</th>${M.est.valor != null ? '<th class="n">Valor fiscal</th>' : ""}</tr></thead><tbody>
         ${a.itens.slice().sort((x, y) => y.t - x.t).map(linha).join("")}
       </tbody></table></div>
       ${a.granel && M.silos.length ? `<h3 style="margin-top:14px">Distribuição pelos silos</h3><div class="tbl-wrap"><table><thead><tr><th>Silo</th><th class="n">Ocupação</th><th class="n">Quantidade estimada (t)</th><th class="n">Capacidade efetiva (t)</th><th>Critério</th><th>Último expurgo</th></tr></thead><tbody>
         ${M.silos.map(s => `<tr><td><a href="#" data-go="silo:${esc(s.code)}">${esc(s.code)}</a></td><td class="n">${s.ocup != null ? fmtN(s.ocup * 100, 0) + "%" : "–"}</td><td class="n">${s.t != null ? fmtN(s.t, 0) : "–"}</td><td class="n">${fmtN(s.capEf, 0)}</td><td>${esc(s.tFonte || "—")}</td><td>${s.fito.ultExp ? fmtD(s.fito.ultExp) : s.fito.semExp ? "sem expurgo (DOF)" : "—"}</td></tr>`).join("")}
-      <tr><td colspan="2"><b>Total</b></td><td class="n"><b>${fmtN(M.silos.reduce((t, s) => t + (s.t || 0), 0), 0)}</b></td><td class="n"><b>${fmtN(M.capTot, 0)}</b></td><td colspan="2">SAAGRA: ${fmtN(a.saldoT, 0)} t</td></tr></tbody></table></div>
+      <tr><td colspan="2"><b>Total</b></td><td class="n"><b>${fmtN(M.silos.reduce((t, s) => t + (s.t || 0), 0), 0)}</b></td><td class="n"><b>${fmtN(M.capTot, 0)}</b></td><td colspan="2">Estoque registrado: ${fmtN(a.saldoT, 0)} t</td></tr></tbody></table></div>
       ${capacidadeHTML()}` : ""}`).join("")}`;
   if (currentTab === "estoque") drawEstChart();
 }
@@ -2740,14 +2803,14 @@ function mapaInfo() {
     }
   } else if (o.tipo === "produto") {
     const i = o.item;
-    h = `<h3>${esc(titulo(i.produto))}</h3>${x}<dl class="kv"><dt>Local</dt><dd>${esc(o.arm.code)}</dd><dt>Saldo</dt><dd>${fmtT(i.t, 3)}${i.saldo.vol ? " · " + fmtN(i.saldo.vol, 0) + " volumes" : ""}</dd><dt>Entrada no período</dt><dd>${i.ent.kg ? fmtT(i.ent.kg / 1000, 3) : "–"}</dd><dt>Saída no período</dt><dd>${i.sai.kg ? fmtT(i.sai.kg / 1000, 3) : "–"}</dd><dt>Valor fiscal</dt><dd>${fmtR(i.saldo.rs)}</dd></dl>
-      <div class="note">Posição de ${fmtD(M.est.ate)} (SAAGRA). A posição da pilha dentro do armazém é ilustrativa.</div><div style="margin-top:8px"><button class="btn sm" data-go="estoque">Abrir estoque</button></div>`;
+    h = `<h3>${esc(titulo(i.produto))}</h3>${x}<dl class="kv"><dt>Local</dt><dd>${esc(o.arm.code)}</dd><dt>Saldo</dt><dd>${fmtT(i.t, 3)}${i.saldo.vol ? " · " + fmtN(i.saldo.vol, 0) + " volumes" : ""}</dd><dt>Entrada no período</dt><dd>${i.ent.kg ? fmtT(i.ent.kg / 1000, 3) : "–"}</dd><dt>Saída no período</dt><dd>${i.sai.kg ? fmtT(i.sai.kg / 1000, 3) : "–"}</dd>${i.saldo.rs != null ? `<dt>Valor fiscal</dt><dd>${fmtR(i.saldo.rs)}</dd>` : ""}</dl>
+      <div class="note">Posição de ${fmtD(M.est.ate)} (controle de estoque). A posição da pilha dentro do armazém é ilustrativa.</div><div style="margin-top:8px"><button class="btn sm" data-go="estoque">Abrir estoque</button></div>`;
   } else {
     const c = o.ref, A = c.estoque ? M.armazens.find(a => norm(a.code) === norm(c.estoque)) : null, fs = perto(0, 0, p => distRet(c, p.x, p.z) <= 0.5);
     const itens = A ? A.itens.filter(i => i.t > 0.0005).sort((a, b) => b.t - a.t) : [], qs = c.quadras || [];
     const qHtml = qs.length ? `<div style="margin-top:6px"><b>Quadras</b></div><ul>${qs.slice().sort((a, b) => +a.id.slice(1) - +b.id.slice(1)).map(q => { const ps = prodsQuadra(c, q); return `<li><i style="background:${ps.length ? corProduto(ps[0]) : "transparent"};border:1px solid var(--border)"></i><span><b>${esc(q.id)}</b> ${esc(ps.join(" / ") || "sem produto informado")}</span></li>`; }).join("")}</ul><div style="margin-top:8px"><button class="btn sm" data-croqui="${esc(c.id)}">Croqui deste armazém</button></div>` : "";
     h = `<h3>${esc(c.nome || "Construção")}</h3>${x}${c.projetado ? `<div>${badge("info", "A construir")}</div>` : c.desativado ? `<div>${badge("mut", "Desativado")}</div>` : ""}${c.descricao ? `<div class="note" style="margin-top:0">${esc(c.descricao)}</div>` : ""}
-      ${qHtml}${A ? `<div style="margin-top:6px"><b>SAAGRA:</b> ${fmtT(A.saldoT, 0)} em ${itens.length} produto(s) · posição de ${fmtD(M.est.ate)}</div>${qs.length ? "" : `<ul>${itens.map(i => `<li><i style="background:${corProduto(i.produto)}"></i><span>${esc(titulo(i.produto))}</span><b>${fmtN(i.t, i.t < 10 ? 1 : 0)} t</b></li>`).join("")}</ul>`}<div style="margin-top:8px"><button class="btn sm" data-go="estoque">Abrir estoque</button></div>` : qs.length ? "" : `<div class="note">${fmtN(c.l, 1)} × ${fmtN(c.p, 1)} m</div>`}${fotosHtml(fs)}`;
+      ${qHtml}${A ? `<div style="margin-top:6px"><b>Estoque:</b> ${fmtT(A.saldoT, 0)} em ${itens.length} produto(s) · posição de ${fmtD(M.est.ate)}</div>${qs.length ? "" : `<ul>${itens.map(i => `<li><i style="background:${corProduto(i.produto)}"></i><span>${esc(titulo(i.produto))}</span><b>${fmtN(i.t, i.t < 10 ? 1 : 0)} t</b></li>`).join("")}</ul>`}<div style="margin-top:8px"><button class="btn sm" data-go="estoque">Abrir estoque</button></div>` : qs.length ? "" : `<div class="note">${fmtN(c.l, 1)} × ${fmtN(c.p, 1)} m</div>`}${fotosHtml(fs)}`;
   }
   el.innerHTML = h; el.classList.add("on");
 }
@@ -3032,7 +3095,7 @@ function resumoDe(tab) {
   } else if (tab === "estoque") {
     if (!M.est.rep) R.push("Nenhum Controle de Estoque carregado.");
     else {
-      R.push(`Posição de ${fmtD(M.est.ate)} (SAAGRA, período de ${fmtD(M.est.de)} a ${fmtD(M.est.ate)}): ${fmtT(M.est.totalT, 0)}, valor fiscal de ${fmtR(M.est.valor)}.`);
+      R.push(`Posição de ${fmtD(M.est.ate)} (${M.est.fonte}, período de ${fmtD(M.est.de)} a ${fmtD(M.est.ate)}): ${fmtT(M.est.totalT, 0)}${M.est.valor != null ? `, valor fiscal de ${fmtR(M.est.valor)}` : ""}.`);
       R.push(`Entradas de ${fmtT(M.est.entT, 0)} e saídas de ${fmtT(M.est.saiT, 0)} no período.`);
       M.armazens.forEach(a => R.push(`${a.code}: ${fmtT(a.saldoT, 0)} — ${a.itens.filter(i => i.t > 0.0005).sort((x, y) => y.t - x.t).slice(0, 4).map(i => `${titulo(i.produto)} (${fmtN(i.t, 0)} t)`).join(", ")}.`));
     }
@@ -3261,7 +3324,12 @@ async function lerDocumento(e) {
 function juntar(D, r, e) {
   const d = r.dado, sub = (arr, igual) => { const k = arr.findIndex(igual); if (k >= 0) arr[k] = d; else arr.push(d); };
   if (r.tipo === "term") { D.term = D.term.filter(x => !(x.date === d.date && x.unidades.some(u => d.unidades.includes(u)))); D.term.push(d); }
-  else if (r.tipo === "estoque") sub(D.estoque, x => x.de === d.de && x.ate === d.ate);
+  else if (r.tipo === "estoque") {
+    if (d.porArmazem) {   /* um demonstrativo por armazém e mês; havendo dois, vale o emitido por último */
+      const k = D.estoque.findIndex(x => x.porArmazem && x.ate === d.ate && x.armazens[0].nome === d.armazens[0].nome);
+      if (k < 0) D.estoque.push(d); else if ((D.estoque[k].emitido || "") <= (d.emitido || "")) D.estoque[k] = d;
+    } else sub(D.estoque, x => !x.porArmazem && x.de === d.de && x.ate === d.ate);
+  }
   else if (r.tipo === "dof") sub(D.dof, x => mesKey(x.mes) === mesKey(d.mes));
   else if (r.tipo === "depq") sub(D.depq, x => mesKey(x.mes) === mesKey(d.mes));
   else if (r.tipo === "cert") sub(D.certs, x => (x.laudo && x.laudo === d.laudo && x.lote === d.lote) || x.file === d.file);
@@ -3277,10 +3345,8 @@ async function ingerir(ent, opt) {
   const D = subst ? dataVazia() : DATA;
   D.ignorados = subst ? [] : (D.ignorados || []);
   const hist = (M && !(META && META.demo) ? M.C.histDias : 30) + 2, lim = Date.now() - hist * DAY;
-  const docs = ent.filter(e => !isImg(e.path) && !isHeic(e.path) && !isSvg(e.path)).filter(e => {
-    if (!isPdf(e.path) || !/termometria/i.test(e.path)) return true;      // relatórios de termometria antigos não precisam ser relidos
-    const m = e.file.name.match(/(\d{4})[_-](\d{2})[_-](\d{2})/); return !m || new Date(+m[1], m[2] - 1, +m[3]).getTime() >= lim;
-  });
+  /* todos os relatórios são lidos; o período exibido é decidido depois, pela data de cada leitura */
+  const docs = ent.filter(e => !isImg(e.path) && !isHeic(e.path) && !isSvg(e.path));
   const cont = {}; let i = 0;
   for (const e of docs) {
     i++; if (docs.length > 5 && i % 2 === 0) progresso(`Lendo documentos: ${i} de ${docs.length}…`);
