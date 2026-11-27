@@ -158,6 +158,7 @@ tr:last-child td{border-bottom:0}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--text-2);margin-top:8px;align-items:center}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
 .chartbox{position:relative;height:260px}
+.graf-bloco{margin-top:6px}.graf-bloco .grid{margin-top:14px}.graf-bloco h2+.grid{margin-top:0}
 
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media (max-width:860px){.two{grid-template-columns:1fr}}
@@ -1690,6 +1691,7 @@ function showTab(k) {
   $$("section.view").forEach(s => s.classList.toggle("on", s.id === "v-" + k));
   if (k === "silos") drawSiloChart();
   if (k === "estoque") drawEstChart();
+  if (typeof desenharGraficos === "function") desenharGraficos(k);
   if (k === "mapa") mapaAtivar(); else mapaPausar();
 }
 function goRef(ref) {
@@ -3497,7 +3499,7 @@ $("#btnMural").onclick = toggleMural;
 $("#btnTheme").onclick = () => {
   document.documentElement.dataset.theme = temaEscuro() ? "light" : "dark";
   lsSet("painelUA.v2.tema", document.documentElement.dataset.theme);
-  if (M) { drawSiloChart(); drawEstChart(); if (MAPA.ok) mapaConstruir(); }
+  if (M) { drawSiloChart(); drawEstChart(); desenharGraficos(currentTab); if (MAPA.ok) mapaConstruir(); }
 };
 $("#trocarPasta").onclick = e => { e.preventDefault(); linkFolder(); };
 $("#clearData").onclick = async e => {
@@ -3551,10 +3553,161 @@ document.addEventListener("visibilitychange", () => { if (DIR && document.visibi
   } catch (e) { /* sem suporte */ }
 })();
 
+/* ---------- gráficos complementares de cada aba (exceto Mapa) ---------- */
+const GRAF = {};
+const ABA_DE = {renderGeral: "geral", renderSilos: "silos", renderConfiab: "confiab", renderEstoque: "estoque", renderFito: "fito", renderQualidade: "qualidade", renderFotos: "fotos", renderPessoal: "pessoal", renderManut: "manut"};
+function gCard(id, titulo, sub, alto) {
+  return `<div class="card"><h3>${titulo}</h3>${sub ? `<p class="note" style="margin:0 0 8px">${sub}</p>` : ""}<div class="chartbox"${alto ? ` style="height:${alto}px"` : ""}><canvas id="${id}" aria-label="${esc(titulo)}"></canvas></div></div>`;
+}
+function gOpts(c, extra = {}) {
+  const o = {responsive: true, maintainAspectRatio: false, animation: false,
+    plugins: {legend: {labels: {color: c.text, boxWidth: 12}}, tooltip: {}},
+    scales: {x: {ticks: {color: c.text}, grid: {display: false}}, y: {ticks: {color: c.text}, grid: {color: c.grid}, beginAtZero: true}}};
+  if (extra.horiz) { o.indexAxis = "y"; o.scales = {x: {ticks: {color: c.text}, grid: {color: c.grid}, beginAtZero: true}, y: {ticks: {color: c.text}, grid: {display: false}}}; }
+  if (extra.stacked) { o.scales.x.stacked = true; o.scales.y.stacked = true; }
+  if (extra.semLegenda) o.plugins.legend.display = false;
+  if (extra.unid) { const ax = extra.horiz ? "x" : "y"; o.scales[ax].ticks.callback = v => fmtN(v, 0) + extra.unid; o.plugins.tooltip.callbacks = {label: x => `${x.dataset.label ? x.dataset.label + ": " : ""}${fmtN(extra.horiz ? x.parsed.x : x.parsed.y, extra.dec ?? 1)}${extra.unid}`}; }
+  if (extra.max != null) o.scales[extra.horiz ? "x" : "y"].suggestedMax = extra.max;
+  if (extra.inteiro) o.scales[extra.horiz ? "x" : "y"].ticks.precision = 0;
+  return o;
+}
+const corSev = (c, sev) => sev === "crit" ? c.crit : sev === "warn" ? c.warn : c.s3;
+const mesCurto = d => d.toLocaleDateString("pt-BR", {month: "short", year: "2-digit"}).replace(".", "");
+
+/* cada aba: onde inserir, o HTML e a configuração de cada gráfico */
+const GRAF_DEF = {
+  geral() {
+    const out = [], arms = M.armazens.map(a => {
+      const cap = a.cap && ((a.cap.ens || 0) + (a.cap.granel || 0)) || (a.granel && M.capTot) || null;
+      return {nome: a.code, t: a.saldoT, cap};
+    }).filter(a => a.cap);
+    if (arms.length) out.push({id: "gOcupArm", html: gCard("gOcupArm", "Ocupação da capacidade por armazém", "Estoque registrado ÷ capacidade do armazém (Demonstrativo de Estoque). Silos: capacidade cadastrada.", 220),
+      cfg: c => ({type: "bar", data: {labels: arms.map(a => a.nome), datasets: [{label: "Ocupação", data: arms.map(a => +(a.t / a.cap * 100).toFixed(1)), backgroundColor: arms.map(a => a.t / a.cap > 0.95 ? c.crit : a.t / a.cap > 0.85 ? c.warn : c.s1), borderRadius: 4}]},
+        options: gOpts(c, {horiz: true, unid: "%", max: 100, semLegenda: true})})});
+    const ss = M.silos.filter(s => s.T && s.T.series.length);
+    if (ss.length) out.push({id: "gTempSilos", html: gCard("gTempSilos", "Temperatura na última leitura de cada silo", `Linhas: atenção ${M.C.tAtt} °C e crítico ${M.C.tCrit} °C.`, 220),
+      cfg: c => { const ult = ss.map(s => s.T.series[s.T.series.length - 1]); return {type: "bar", data: {labels: ss.map(s => s.code.replace("Silo ", "S")), datasets: [
+        {label: "Máxima", data: ult.map(u => +u.max.toFixed(1)), backgroundColor: ult.map(u => u.max >= M.C.tCrit ? c.crit : u.max >= M.C.tAtt ? c.warn : c.s3), borderRadius: 4},
+        {label: "Média", data: ult.map(u => +u.avg.toFixed(1)), backgroundColor: c.s1, borderRadius: 4},
+        {type: "line", label: "Crítico", data: ss.map(() => M.C.tCrit), borderColor: c.crit, borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5},
+        {type: "line", label: "Atenção", data: ss.map(() => M.C.tAtt), borderColor: c.warn, borderDash: [2, 4], pointRadius: 0, borderWidth: 1.5}]},
+        options: gOpts(c, {unid: " °C"})}; }});
+    return {antes: "#v-geral h2:nth-of-type(4)", ancora: () => [...$$("#v-geral h2")].find(h => /Pontos de aten/.test(h.textContent)), lista: out};
+  },
+  silos() {
+    const ss = M.silos.filter(s => s.T && s.T.series.length), out = [];
+    if (ss.length) {
+      const dias = [...new Set(ss.flatMap(s => s.T.series.slice(-5).map(x => startOfDay(x.d).getTime())))].sort((a, b) => a - b).slice(-5);
+      out.push({id: "gSilosEvol", html: gCard("gSilosEvol", "Temperatura máxima de todos os silos", "Últimas 5 datas de leitura. Falta de ponto = silo sem leitura naquele relatório.", 260),
+        cfg: c => { const pal = [c.s1, c.s2, c.s3, "#8e5bd0", "#c2185b", "#00897b", "#795548", "#546e7a"];
+          return {type: "line", data: {labels: dias.map(d => new Date(d).toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"})), datasets: ss.map((s, i) => ({label: s.code, data: dias.map(d => { const p = s.T.series.find(x => startOfDay(x.d).getTime() === d); return p ? +p.max.toFixed(1) : null; }), borderColor: pal[i % pal.length], backgroundColor: pal[i % pal.length], borderWidth: 2, pointRadius: 3, spanGaps: false, tension: .2}))},
+            options: {...gOpts(c, {unid: " °C"}), scales: {x: {ticks: {color: c.text}, grid: {display: false}}, y: {ticks: {color: c.text, callback: v => v + " °C"}, grid: {color: c.grid}, suggestedMin: 15, suggestedMax: M.C.tCrit + 3}}}}; }});
+    }
+    return {fim: "#v-silos", lista: out, titulo: "Comparação entre silos"};
+  },
+  confiab() {
+    const rel = M.termRel.slice(0, 10).reverse(), out = [];
+    if (rel.length > 1) {
+      const ref = Math.max(...rel.map(r => r.n));
+      out.push({id: "gLeitRel", html: gCard("gLeitRel", "Leituras gravadas por relatório", "Número de sensores com valor em cada relatório. Barra em vermelho = menos de 80% do melhor relatório do período.", 230),
+        cfg: c => ({type: "bar", data: {labels: rel.map(r => r.d.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"})), datasets: [{label: "Leituras", data: rel.map(r => r.n), backgroundColor: rel.map(r => r.n < ref * 0.8 ? c.crit : c.s1), borderRadius: 4}]},
+          options: gOpts(c, {semLegenda: true, inteiro: true})})});
+    }
+    return {depoisDe: "#v-confiab .g-kpi", lista: out};
+  },
+  estoque() {
+    const out = [], ag = {};
+    M.armazens.forEach(a => a.itens.forEach(i => { if (i.t > 0.0005) { const k = titulo(i.produto).replace(/\s+–\s+Safra.*$/i, ""); ag[k] = (ag[k] || 0) + i.t; } }));
+    const top = Object.entries(ag).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    if (top.length) out.push({id: "gProdutos", html: gCard("gProdutos", "Produtos em estoque", "Soma de todos os armazéns, em toneladas (10 maiores).", Math.max(180, top.length * 30)),
+      cfg: c => ({type: "bar", data: {labels: top.map(t => t[0]), datasets: [{label: "Saldo", data: top.map(t => +t[1].toFixed(1)), backgroundColor: c.s1, borderRadius: 4}]}, options: gOpts(c, {horiz: true, unid: " t", semLegenda: true})})});
+    const arms = M.armazens.filter(a => a.entT || a.saiT);
+    if (arms.length) out.push({id: "gMovArm", html: gCard("gMovArm", "Entradas e saídas no mês", "Por armazém, em toneladas.", 220),
+      cfg: c => ({type: "bar", data: {labels: arms.map(a => a.code), datasets: [{label: "Entradas", data: arms.map(a => +a.entT.toFixed(1)), backgroundColor: c.s3, borderRadius: 4}, {label: "Saídas", data: arms.map(a => +a.saiT.toFixed(1)), backgroundColor: c.s2, borderRadius: 4}]}, options: gOpts(c, {unid: " t"})})});
+    return {depoisDe: "#v-estoque .g-kpi", lista: out};
+  },
+  fito() {
+    const F = M.fito, out = [], ins = (F.inset || []).filter(i => i.cons > 0);
+    if (ins.length) out.push({id: "gCobert", html: gCard("gCobert", "Cobertura do estoque de inseticidas", "Saldo ÷ consumo do último mês = quantos meses o saldo dura no ritmo atual.", Math.max(160, ins.length * 34)),
+      cfg: c => ({type: "bar", data: {labels: ins.map(i => i.nome), datasets: [{label: "Meses", data: ins.map(i => +(i.saldo / i.cons).toFixed(1)), backgroundColor: ins.map(i => i.saldo / i.cons < 2 ? c.crit : i.saldo / i.cons < 4 ? c.warn : c.s3), borderRadius: 4}]}, options: gOpts(c, {horiz: true, unid: " meses", semLegenda: true})})});
+    if (F.totalConv && F.totalConv.atual) out.push({id: "gExpConv", html: gCard("gExpConv", "Estoque convencional expurgado no mês", "Por produto do DOF, em toneladas.", Math.max(160, F.estoqueConv.length * 30)),
+      cfg: c => ({type: "bar", data: {labels: F.estoqueConv.map(e => e.produto), datasets: [{label: "Expurgado", data: F.estoqueConv.map(e => +(e.exp / 1000).toFixed(1)), backgroundColor: c.s3}, {label: "Não expurgado", data: F.estoqueConv.map(e => +(e.nexp / 1000).toFixed(1)), backgroundColor: c.grid}]}, options: gOpts(c, {horiz: true, stacked: true, unid: " t"})})});
+    return {inicio: "#v-fito", lista: out};
+  },
+  qualidade() {
+    const cs = M.certs.slice(-8), out = [];
+    if (cs.length) {
+      const par = [["umidade", "Umidade"], ["avariados", "Total avariados"], ["ardidos", "Ardidos"], ["quebrados", "Quebrados"], ["mei", "Mat. estr. e imp."], ["carunchados", "Carunchados"]].filter(([k]) => cs.some(x => x[k] != null));
+      out.push({id: "gQual", html: gCard("gQual", "Resultados dos laudos", "Em % por lote (últimos 8 laudos).", 260),
+        cfg: c => { const pal = [c.s1, c.s2, c.s3, "#8e5bd0", "#c2185b", "#00897b", "#795548", "#546e7a"];
+          return {type: "bar", data: {labels: par.map(p => p[1]), datasets: cs.map((x, i) => ({label: "Lote " + (x.lote || "?"), data: par.map(([k]) => x[k]), backgroundColor: pal[i % pal.length], borderRadius: 3}))}, options: gOpts(c, {unid: "%", dec: 2})}; }});
+    }
+    return {depoisDe: "#v-qualidade .tbl-wrap", lista: out};
+  },
+  fotos() {
+    const out = [], hoje = new Date(), meses = [];
+    for (let k = 5; k >= 0; k--) meses.push(new Date(hoje.getFullYear(), hoje.getMonth() - k, 1));
+    const mk = d => d.getFullYear() * 12 + d.getMonth();
+    const conta = tipo => meses.map(m => FOTOS.filter(f => f.tipo === tipo && f.data && mk(f.data) === mk(m)).length);
+    if (FOTOS.some(f => f.tipo === "praga" || f.tipo === "isca")) out.push({id: "gPragasMes", html: gCard("gPragasMes", "Registros de pragas e iscas por mês", "Fotos por mês da data da foto (últimos 6 meses).", 220),
+      cfg: c => ({type: "bar", data: {labels: meses.map(mesCurto), datasets: [{label: "Pragas", data: conta("praga"), backgroundColor: c.crit, borderRadius: 4}, {label: "Iscas", data: conta("isca"), backgroundColor: c.warn, borderRadius: 4}]}, options: gOpts(c, {inteiro: true})})});
+    return {depoisDe: "#v-fotos .g-kpi", lista: out};
+  },
+  pessoal() {
+    const out = [];
+    if (M.equipe.length) {
+      const cats = [["NR-33", "nr33v"], ["NR-35", "nr35v"], ["ASO", "asov"]], n = (k, s) => M.equipe.filter(e => e[k] && e[k].sev === s).length;
+      out.push({id: "gCapac", html: gCard("gCapac", "Situação das capacitações e ASO", "Número de empregados da equipe de tratamento.", 200),
+        cfg: c => ({type: "bar", data: {labels: cats.map(x => x[0]), datasets: [{label: "Em dia", data: cats.map(([, k]) => n(k, "ok")), backgroundColor: c.s3}, {label: "Vence em breve", data: cats.map(([, k]) => n(k, "warn")), backgroundColor: c.warn}, {label: "Vencido ou sem registro", data: cats.map(([, k]) => M.equipe.length - n(k, "ok") - n(k, "warn")), backgroundColor: c.crit}]}, options: gOpts(c, {horiz: true, stacked: true, inteiro: true})})});
+    }
+    return {depoisDe: "#v-pessoal .tbl-wrap", lista: out};
+  },
+  manut() {
+    const out = [], ab = M.pends.filter(p => p.aberta);
+    if (ab.length) {
+      const rs = [["alto", "Alto"], ["medio", "Médio"], ["baixo", "Baixo"]], q = (r, atr) => ab.filter(p => norm(p.risco) === r && (atr ? p.atraso > 0 : !(p.atraso > 0))).length;
+      out.push({id: "gPend", html: gCard("gPend", "Pendências abertas por risco", "Separadas entre prazo vencido e dentro do prazo.", 200),
+        cfg: c => ({type: "bar", data: {labels: rs.map(r => r[1]), datasets: [{label: "Prazo vencido", data: rs.map(([r]) => q(r, true)), backgroundColor: c.crit}, {label: "No prazo", data: rs.map(([r]) => q(r, false)), backgroundColor: c.s1}]}, options: gOpts(c, {horiz: true, stacked: true, inteiro: true})})});
+    }
+    if (M.mans.length) {
+      const st = [["ok", "Em dia"], ["warn", "Vence em breve"], ["crit", "Atrasada"]];
+      out.push({id: "gManut", html: gCard("gManut", "Manutenções preventivas por situação", "Itens do plano de manutenção.", 200),
+        cfg: c => ({type: "bar", data: {labels: st.map(s => s[1]), datasets: [{label: "Itens", data: st.map(([s]) => M.mans.filter(m => (m.sev === s) || (s === "ok" && !["warn", "crit"].includes(m.sev))).length), backgroundColor: [c.s3, c.warn, c.crit], borderRadius: 4}]}, options: gOpts(c, {semLegenda: true, inteiro: true})})});
+    }
+    return {inicio: "#v-manut", lista: out};
+  }
+};
+
+function inserirGraficos(aba) {
+  GRAF[aba] = [];
+  const def = GRAF_DEF[aba]; if (!def || !M) return;
+  let d; try { d = def(); } catch (e) { console.warn("gráficos", aba, e); return; }
+  if (!d.lista.length) return;
+  GRAF[aba] = d.lista;
+  const bloco = `<div class="graf-bloco">${d.titulo ? `<h2>${d.titulo}</h2>` : ""}<div class="grid g-2">${d.lista.map(g => g.html).join("")}</div></div>`;
+  const v = document.getElementById("v-" + aba); if (!v) return;
+  const anc = d.ancora ? d.ancora() : d.depoisDe ? v.querySelector(d.depoisDe.replace("#v-" + aba + " ", "")) : null;
+  if (d.ancora && anc) anc.insertAdjacentHTML("beforebegin", bloco);
+  else if (anc) anc.insertAdjacentHTML("afterend", bloco);
+  else if (d.inicio) { const h = v.querySelector("h2"); if (h) h.insertAdjacentHTML("beforebegin", bloco); else v.insertAdjacentHTML("afterbegin", bloco); }
+  else v.insertAdjacentHTML("beforeend", bloco);
+}
+function desenharGraficos(aba) {
+  (GRAF[aba] || []).forEach(g => {
+    if (charts[g.id]) { try { charts[g.id].destroy(); } catch (e) {} delete charts[g.id]; }
+    const cv = document.getElementById(g.id); if (!cv || typeof Chart === "undefined") return;
+    try { charts[g.id] = new Chart(cv, g.cfg(chartColors())); } catch (e) { console.warn("gráfico", g.id, e); }
+  });
+}
+Object.entries(ABA_DE).forEach(([nm, aba]) => {
+  const f = window[nm]; if (typeof f !== "function") return;
+  window[nm] = function () { const r = f.apply(this, arguments); try { inserirGraficos(aba); if (currentTab === aba) desenharGraficos(aba); } catch (e) { console.warn(e); } return r; };
+});
+
 /* ---------- visual mais limpo: notas longas ficam recolhidas em "Observações" ---------- */
 function arrumarVista(v) {
   if (!v || v.id === "v-mapa") return;
-  const notas = [...v.querySelectorAll("p.note, div.note")].filter(n => !n.closest("details, .rel, .card.silo, .kpi, td, .legend") && n.textContent.trim().length > 110);
+  const notas = [...v.querySelectorAll("p.note, div.note")].filter(n => !n.closest("details, .rel, .card.silo, .kpi, td, .legend, .graf-bloco") && n.textContent.trim().length > 110);
   const grupos = [];
   notas.forEach(n => { const g = grupos[grupos.length - 1]; if (g && g[g.length - 1].nextElementSibling === n) g.push(n); else grupos.push([n]); });
   grupos.forEach(g => { const d = document.createElement("details"); d.className = "nt"; d.innerHTML = `<summary>Observações</summary>`; g[0].before(d); g.forEach(n => d.appendChild(n)); });
