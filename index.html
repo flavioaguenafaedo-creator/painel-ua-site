@@ -2919,6 +2919,8 @@ function listaQuadras(c, f) {           // linhas de legenda para as quadras de 
 }
 
 /* ---------- croqui geral da UA ---------- */
+/* no croqui o produto aparece sem a safra (ex.: "Milho em Graos – Safra 25/26" → "Milho em Graos") */
+const semSafra = p => p ? [...new Set(String(p).split(/\s*,\s*(?=[A-ZÀ-Ý])/).map(x => x.replace(/\s*[–-]\s*safra\b.*$/i, "").trim()).filter(Boolean))].join(", ") : p;
 function croquiGeralSVG() {
   const md = mapaDados(), W = 420, H = 297, ax = 10, ay = 36, aw = 288, ah = 251, b = md.bbox;
   const bw = b.x1 - b.x0, bh = b.z1 - b.z0, s = Math.min(aw / bw, ah / bh), ox = ax + (aw - bw * s) / 2 - b.x0 * s, oy = ay + (ah - bh * s) / 2 - b.z0 * s;
@@ -2958,7 +2960,7 @@ function croquiGeralSVG() {
   const outrosArm = md.construcoes.filter(c => (c.tipo === "armazem" || c.estoque) && !(c.quadras || []).length);
   outrosArm.forEach(c => it.push({t: "i", txt: `${c.nome}: quadras não cadastradas`, b: true}));
   it.push({t: "h", txt: "Silos (" + (md.silos.length ? (M.armGranel ? M.armGranel.code : "granel") : "") + ")"});
-  md.silos.forEach(si => { const S = M.siloDe["Silo " + si.n]; it.push({t: "i", txt: `Silo ${si.n}: ${S && S.ocup > 0 ? (S.prod || "com produto") : S && S.ocup === 0 ? "sem produto (planilha de ocupação)" : "ocupação não informada"}`, cor: S && S.ocup > 0 ? "#f4e2b5" : "#ffffff"}); });
+  md.silos.forEach(si => { const S = M.siloDe["Silo " + si.n]; it.push({t: "i", txt: `Silo ${si.n}: ${S && S.ocup > 0 ? (semSafra(S.prod) || "com produto") : S && S.ocup === 0 ? "sem produto (planilha de ocupação)" : "ocupação não informada"}`, cor: S && S.ocup > 0 ? "#f4e2b5" : "#ffffff"}); });
   it.push({t: "h", txt: "Outras estruturas"});
   md.construcoes.filter(c => !(c.tipo === "armazem" || c.estoque)).forEach(c => { const n = numerados.indexOf(c); it.push({t: "i", txt: `${n >= 0 ? n + 1 + " · " : ""}${c.nome}${c.desativado && !c.projetado ? " (desativado)" : ""}`}); });
   const prods = [...new Set(arms.flatMap(c => (c.quadras || []).flatMap(q => prodsQuadra(c, q))))];
