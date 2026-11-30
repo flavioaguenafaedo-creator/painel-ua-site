@@ -415,6 +415,12 @@ details.nt .note{margin-top:6px}
 .view .card.silo{box-shadow:none}
 .view .silo .tt{font-size:12px}
 @media print{details>summary{display:none}}
+table.plano tr.pl-g td{background:var(--surface-2);padding-top:9px;padding-bottom:9px}
+table.plano tr.pl-t td{border-top:1.5px solid var(--border);font-weight:600;color:var(--text-2)}
+table.plano td.pl-in input{width:74px;text-align:right;padding:5px 7px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit}
+table.plano td.pl-in input.manual{border-color:var(--brand-2);box-shadow:inset 0 0 0 1px var(--brand-2)}
+table.plano td.pl-in label{white-space:nowrap}
+.pl-v{display:none}.folha.rel .pl-v{display:inline}
 </style>
 </head>
 <body>
@@ -1158,7 +1164,7 @@ function buildModel() {
     tolVer: cfg("tolerancianaverificacaocomreferenciac", 2), exclDescal: !/^n/i.test(String(cfg("excluirsensoresdescalibradosdasmedias", "Sim"))),
     prazoRep: cfg("prazodereparoesperadodias", 15),
     nr33Meses: cfg("validadedanr33meses", 12), nr35Meses: cfg("validadedanr35meses", 24), asoMeses: cfg("validadedoasomeses", 12),
-    avisoInset: cfg("avisodevalidadedeinseticidadias", 120), margemPedido: cfg(norm("Margem de segurança do pedido de inseticidas (%)"), 20), umidMax: cfg("umidademaximarecomendada", 14),
+    avisoInset: cfg("avisodevalidadedeinseticidadias", 120), umidMax: cfg("umidademaximarecomendada", 14),
     /* capacidade dos silos: nominal (cilindro cheio e nivelado) corrigida pelo cone formado pelos grãos no topo */
     capNominal: cfg(norm("Capacidade nominal do silo (t)"), null), altSilo: cfg(norm("Altura do cilindro do silo (m)"), 17.92), diamSilo: cfg(norm("Diâmetro interno do silo (m)"), null),
     densGrao: cfg(norm("Massa específica do grão (t/m³)"), 0.75), angRepouso: cfg(norm("Ângulo de repouso do grão (°)"), 35),
@@ -1515,26 +1521,19 @@ function buildModel() {
     }); });
   const refAno = dof && dof.mes ? dof.mes.y : NOW.getFullYear(), ultMesDof = dof && dof.mes ? dof.mes : mesDe(NOW);
   const mesesAno = [...new Set(dofs.filter(d => d.mes && d.mes.y === refAno).map(d => d.mes.m))].sort((a, b) => a - b);
-  const margem = (num(C.margemPedido) ?? 20) / 100;
-  fito.consumo = {ano: refAno, meses: mesesAno, margem: margem * 100, ultMes: ultMesDof, prods: Object.values(insMap).map(p => {
+  fito.consumo = {ano: refAno, meses: mesesAno, ultMes: ultMesDof, prods: Object.values(insMap).map(p => {
     const ks = Object.keys(p.meses).sort(), ult = p.meses[ks[ks.length - 1]], doAno = ks.filter(k => p.meses[k].mes.y === refAno).map(k => p.meses[k]);
     const noUltDof = mesKey(ult.mes) === mesKey(ultMesDof);
     const consAno = doAno.reduce((t, r) => t + r.cons, 0), entAno = doAno.reduce((t, r) => t + r.ent, 0);
-    const media = mesesAno.length ? consAno / mesesAno.length : 0, necess = media * 12 * (1 + margem);
-    /* simulação FEFO: consome a média mensal até dezembro e a necessidade do ano seguinte, sempre do lote que vence primeiro */
-    const lotes = ult.lotes.filter(l => l.saldo > 0).map(l => ({s: l.saldo, v: l.validade ? fimDoMes(l.validade) : null, l})).sort((a, b) => (a.v || Infinity) - (b.v || Infinity));
-    let cobre = 0, y = ult.mes.y, m = ult.mes.m;
-    while (y < refAno + 1 || (y === refAno + 1 && m < 12)) {
-      m++; if (m > 12) { m = 1; y++; }
-      let falta = y > refAno ? media * (1 + margem) : media; const ini = new Date(y, m - 1, 1);
-      for (const L of lotes) { if (falta <= 0) break; if (L.v && L.v < ini) continue; const q = Math.min(L.s, falta); L.s -= q; falta -= q; if (y > refAno) cobre += q; }
-    }
-    const fimProx = new Date(refAno + 1, 11, 31), perde = lotes.filter(L => L.v && L.v < fimProx).reduce((t, L) => t + L.s, 0), sobra = lotes.filter(L => !L.v || L.v >= fimProx).reduce((t, L) => t + L.s, 0);
-    const pedido = media > 0 ? Math.max(0, necess - cobre) : 0;
-    if (perde > 0.05 && media > 0) addA("warn", "Tratamentos", `${p.nome}: ${fmtN(perde)} ${p.un} devem vencer sem uso até o fim de ${refAno + 1}`, "Pelo ritmo de consumo registrado nos DOFs, parte do saldo vence antes de ser usada. Avaliar remanejamento para outra UA (transferência) antes do vencimento.", "fito");
-    return {...p, ult, noUltDof, saldo: noUltDof ? ult.saldo : 0, consAno, entAno, media, proj: media * 12, necess, cobre, perde, sobra, pedido, lotesUlt: ult.lotes,
+    const media = mesesAno.length ? consAno / mesesAno.length : 0;
+    return {...p, ult, noUltDof, saldo: noUltDof ? ult.saldo : 0, consAno, entAno, media, lotesUlt: noUltDof ? ult.lotes : [],
       cobertura: media > 0 && noUltDof ? ult.saldo / media : null};
   }).filter(p => p.consAno > 0 || p.saldo > 0 || p.noUltDof).sort((a, b) => a.forma.localeCompare(b.forma) || a.nome.localeCompare(b.nome))};
+  fito.plano = planoInset(fito.consumo);
+  fito.plano.forEach(G => G.itens.forEach(i => {
+    if (i.perde > 0.05) addA("warn", "Tratamentos", `${i.p.nome}: ${fmtN(i.perde)} ${G.un} devem vencer sem uso até o fim de ${refAno + 1}`, "Pelo consumo previsto, parte do saldo vence antes de ser usada. Priorizar este lote ou avaliar transferência para outra UA antes do vencimento.", "fito");
+  }));
+  fito.plano.filter(G => G.falta26 > 0.05).forEach(G => addA("warn", "Tratamentos", `${G.nome}: o saldo não cobre o consumo médio até dezembro de ${refAno}`, `Faltariam cerca de ${fmtN(G.falta26)} ${G.un} no ritmo médio do ano. Avaliar compra ou transferência antes de ${refAno + 1}.`, "fito"));
 
   /* expurgos: último (data exata do DOF, ou mês do DEPQ) e próximo previsto (DEPQ) */
   const alvoMap = {};
@@ -2108,7 +2107,71 @@ function drawEstChart() {
 }
 
 /* ---------- tratamentos (DOF e DEPQ) ---------- */
-/* inseticidas: saldo, consumo mês a mês e base para o pedido do ano seguinte */
+/* inseticidas: produtos que se substituem formam um grupo; o pedido do ano seguinte é calculado por grupo */
+const GRUPOS_INSET = [
+  {k: "fosfeto", nome: "Fosfeto de alumínio (fumigação)", t: p => /fosf|fumitox|prot?ecphos|prostecphos|fertox|gastoxin|phostoxin|phostek|celphos/i.test(p.nome)},
+  {k: "liquido", nome: "Inseticidas líquidos (pulverização e tratamento de grãos)", t: p => /l[íi]quido/i.test(p.forma)}];
+const grupoInset = p => { const g = GRUPOS_INSET.find(g => g.t(p)); return g ? {k: g.k + "|" + p.un, nome: g.nome} : {k: p.k, nome: p.nome}; };
+const PLANO_KEY = "painelUA.planoInseticidas";
+function lerPlano() { try { return JSON.parse(localStorage.getItem(PLANO_KEY) || "{}") || {}; } catch (e) { return {}; } }
+function salvarPlano(o) { try { localStorage.setItem(PLANO_KEY, JSON.stringify(o)); } catch (e) { /* navegador sem armazenamento: vale só nesta sessão */ } PLANO_SESSAO = o; }
+let PLANO_SESSAO = null;
+function planoInset(Q) {
+  if (!Q) return [];
+  const pref = PLANO_SESSAO || lerPlano(), prox = Q.ano + 1, fimProx = new Date(prox, 11, 31), FEFO = (a, b) => (a.v || Infinity) - (b.v || Infinity), grupos = {};
+  Q.prods.forEach(p => { const g = grupoInset(p); (grupos[g.k] || (grupos[g.k] = {k: g.k, nome: g.nome, un: p.un, prods: []})).prods.push(p); });
+  return Object.values(grupos).map(G => {
+    const consG = G.prods.reduce((t, p) => t + p.consAno, 0), anualG = G.prods.reduce((t, p) => t + p.media, 0) * 12;
+    const itens = G.prods.map(p => {
+      const hist = consG > 0 ? p.consAno / consG * 100 : 0, v = num(pref[p.k]), manual = v != null && v >= 0;
+      return {p, hist, pct: manual ? v : Math.round(hist), manual, necess: 0, proprio: 0, subst: 0, falta: 0, falta26: 0, deu: 0,
+        lotes: p.lotesUlt.filter(l => l.saldo > 0).map(l => ({s: l.saldo, v: l.validade ? fimDoMes(l.validade) : null, dono: p.k})).sort(FEFO)};
+    });
+    itens.forEach(i => { i.necess = anualG * i.pct / 100; });
+    const todos = itens.flatMap(i => i.lotes).sort(FEFO);
+    /* mês a mês: até dezembro, cada produto no seu ritmo médio; no ano seguinte, no ritmo planejado.
+       Primeiro cada produto usa os próprios lotes (o que vence primeiro sai primeiro); a falta é atendida pelos substitutos do grupo. */
+    let y = Q.ultMes.y, m = Q.ultMes.m;
+    while (y < prox || (y === prox && m < 12)) {
+      m++; if (m > 12) { m = 1; y++; }
+      const ini = new Date(y, m - 1, 1), ano2 = y === prox, falta = itens.map(i => ano2 ? i.necess / 12 : i.p.media);
+      const tirar = (L, k) => { const q = Math.min(L.s, falta[k]); L.s -= q; falta[k] -= q; return q; };
+      itens.forEach((i, k) => { for (const L of i.lotes) { if (falta[k] <= 1e-9) break; if (L.v && L.v < ini) continue; const q = tirar(L, k); if (ano2) i.proprio += q; } });
+      itens.forEach((i, k) => { for (const L of todos) { if (falta[k] <= 1e-9) break; if (L.dono === i.p.k || (L.v && L.v < ini)) continue; const q = tirar(L, k); if (ano2) i.subst += q; const d = itens.find(x => x.p.k === L.dono); if (d && ano2) d.deu += q; }
+        if (falta[k] > 1e-9) { if (ano2) i.falta += falta[k]; else i.falta26 += falta[k]; } });
+    }
+    itens.forEach(i => { i.perde = i.lotes.filter(L => L.v && L.v < fimProx).reduce((t, L) => t + L.s, 0); i.sobra = i.lotes.filter(L => !L.v || L.v >= fimProx).reduce((t, L) => t + L.s, 0); i.pedido = i.falta; });
+    const soma = k => itens.reduce((t, i) => t + i[k], 0);
+    return {...G, itens, consG, anualG, pct: soma("pct"), necess: soma("necess"), saldo: G.prods.reduce((t, p) => t + p.saldo, 0), proprio: soma("proprio"), subst: soma("subst"),
+      pedido: soma("pedido"), perde: soma("perde"), sobra: soma("sobra"), falta26: soma("falta26"), substituiveis: G.prods.length > 1 || GRUPOS_INSET.some(g => G.k.startsWith(g.k + "|"))};
+  }).sort((a, b) => b.consG - a.consG);
+}
+/* tabela do plano (redesenhada quando um percentual muda, sem recarregar a aba) */
+function planoTabela(F) {
+  const Q = F.consumo, prox = Q.ano + 1, q = (v, un, d = 1) => v == null ? "–" : `${fmtN(v, d)} ${un}`;
+  const linhaG = G => `<tr class="pl-g"><td colspan="9"><b>${esc(G.nome)}</b>${G.itens.length > 1 ? `<span class="note"> · produtos que se substituem: o saldo de um cobre a falta do outro</span>` : ""}</td></tr>`;
+  const linhaP = (G, i) => `<tr><td><b>${esc(i.p.nome)}</b><div class="note" style="margin:0">${esc(i.p.forma)}${i.p.apres.length ? " · " + esc(i.p.apres.join("; ")) : ""}</div></td>
+    <td class="n"><b>${q(i.p.saldo, G.un)}</b></td><td class="n">${q(i.p.consAno, G.un)}<div class="note" style="margin:0">${fmtN(i.hist, 0)}% do grupo</div></td><td class="n">${q(i.p.media, G.un, 2)}</td>
+    <td class="n pl-in"><label><input type="number" min="0" step="5" inputmode="decimal" value="${+i.pct.toFixed(1)}" data-plano="${esc(i.p.k)}" aria-label="Percentual previsto para ${esc(i.p.nome)} em ${prox}"${i.manual ? ` class="manual"` : ""}> %</label><span class="pl-v">${fmtN(i.pct, 0)}%</span></td>
+    <td class="n">${q(i.necess, G.un)}</td><td class="n">${q(i.proprio, G.un)}${i.perde > 0.05 ? `<div class="note" style="margin:0;color:var(--warn)">${q(i.perde, G.un)} vencem sem uso</div>` : ""}</td>
+    <td class="n">${i.subst > 0.05 ? q(i.subst, G.un) : "–"}</td>
+    <td class="n">${i.necess <= 0 ? `<span class="note">não previsto</span>` : i.pedido > 0.05 ? badge("warn", q(i.pedido, G.un)) : badge("ok", "não precisa")}</td></tr>`;
+  const totG = G => G.itens.length < 2 ? "" : `<tr class="pl-t"><td>Total do grupo</td><td class="n">${q(G.saldo, G.un)}</td><td class="n">${q(G.consG, G.un)}</td><td class="n">${q(G.anualG / 12, G.un, 2)}</td>
+    <td class="n"><b${Math.abs(G.pct - 100) > 0.5 ? ` style="color:var(--info)"` : ""}>${fmtN(G.pct, 0)}%</b></td><td class="n">${q(G.necess, G.un)}</td><td class="n">${q(G.proprio, G.un)}</td><td class="n">${G.subst > 0.05 ? q(G.subst, G.un) : "–"}</td><td class="n"><b>${G.pedido > 0.05 ? q(G.pedido, G.un) : "não precisa"}</b></td></tr>`;
+  return `<table class="plano"><thead><tr><th>Produto</th><th class="n">Saldo atual</th><th class="n">Consumo em ${Q.ano}</th><th class="n">Média mensal</th><th class="n">Uso em ${prox}<div class="note" style="margin:0;font-weight:400">% do grupo</div></th><th class="n">Necessidade ${prox}</th><th class="n">Coberto pelo saldo<div class="note" style="margin:0;font-weight:400">próprio</div></th><th class="n">Coberto pelo saldo<div class="note" style="margin:0;font-weight:400">do substituto</div></th><th class="n">Sugestão de pedido</th></tr></thead><tbody>
+    ${F.plano.map(G => linhaG(G) + G.itens.map(i => linhaP(G, i)).join("") + totG(G)).join("") || vazioTxt(9, "Sem movimentação de inseticidas nos DOFs carregados.")}</tbody></table>`;
+}
+document.addEventListener("change", e => {
+  const inp = e.target.closest && e.target.closest("input[data-plano]"); if (!inp || !M || !M.fito) return;
+  const o = {...(PLANO_SESSAO || lerPlano())}, v = num(inp.value);
+  if (v == null || v < 0) delete o[inp.dataset.plano]; else o[inp.dataset.plano] = v;
+  salvarPlano(o); M.fito.plano = planoInset(M.fito.consumo);
+  const box = $("#insResumo"); if (box) box.innerHTML = planoTabela(M.fito);
+});
+document.addEventListener("click", e => {
+  if (!e.target.closest || !e.target.closest("[data-plano-reset]") || !M || !M.fito) return;
+  salvarPlano({}); M.fito.plano = planoInset(M.fito.consumo); const box = $("#insResumo"); if (box) box.innerHTML = planoTabela(M.fito);
+});
 function insetHTML(F) {
   const Q = F.consumo, P = Q ? Q.prods : [];
   if (!P.length && !F.inset.length) return `<h2>Inseticidas: estoque e consumo</h2><div class="empty">Sem movimentação de inseticidas nos DOFs carregados.</div>`;
@@ -2121,14 +2184,9 @@ function insetHTML(F) {
   return `<h2>Inseticidas: estoque, consumo e pedido para ${prox}</h2>
     <p class="sub">Somatório dos lotes de cada produto em todos os DOFs carregados (itens 26 a 42). Ano de referência: ${Q.ano}, com DOF de ${nM} ${nM === 1 ? "mês" : "meses"} (${Q.meses.map(m => MESES_ABR[m - 1]).join(", ") || "nenhum"}).</p>
     ${falt.length ? `<div class="al warn" style="margin-bottom:10px"><div>⚠️</div><div><div class="t">Faltam os DOFs de ${falt.map(m => MESES_ABR[m - 1]).join(", ")}/${Q.ano}</div></div><div class="r">A média mensal usa só os meses carregados. Salve os DOFs que faltam na pasta DOF para que o consumo do ano e a sugestão de pedido fiquem completos.</div></div>` : ""}
-    <div class="tbl-wrap" id="insResumo"><table><thead><tr><th>Produto</th><th class="n">Saldo atual</th><th class="n">Consumo em ${Q.ano}</th><th class="n">Média mensal</th><th class="n">Duração do saldo</th><th class="n">Necessidade ${prox}</th><th class="n">Coberto pelo saldo</th><th class="n">Sugestão de pedido</th></tr></thead><tbody>
-      ${P.map(p => `<tr><td><b>${esc(p.nome)}</b><div class="note" style="margin:0">${esc(p.forma)}${p.apres.length ? " · " + esc(p.apres.join("; ")) : ""}</div></td>
-        <td class="n"><b>${q(p.saldo, p.un)}</b></td><td class="n">${q(p.consAno, p.un)}</td><td class="n">${q(p.media, p.un, 2)}</td>
-        <td class="n">${p.cobertura != null ? (p.cobertura >= 24 ? "> 2 anos" : fmtN(p.cobertura, 1) + " meses") : p.media > 0 ? "esgotado" : "sem consumo"}</td>
-        <td class="n">${p.media > 0 ? q(p.necess, p.un) : "–"}</td><td class="n">${p.media > 0 ? q(p.cobre, p.un) : "–"}${p.perde > 0.05 ? `<div class="note" style="margin:0;color:var(--warn)">${q(p.perde, p.un)} vencem sem uso</div>` : ""}</td>
-        <td class="n">${p.media > 0 ? (p.pedido > 0.05 ? badge("warn", q(p.pedido, p.un)) : badge("ok", "não precisa")) : `<span class="note">sem base</span>`}</td></tr>`).join("") || vazioTxt(8, "Sem movimentação de inseticidas nos DOFs carregados.")}
-    </tbody></table></div>
-    <p class="note">Como o painel calcula: média mensal = consumo do ano ÷ meses com DOF carregado; necessidade de ${prox} = média × 12 + margem de segurança de ${fmtN(Q.margem, 0)}% (parâmetro "Margem de segurança do pedido de inseticidas (%)" na planilha de cadastros). O saldo atual é consumido mês a mês até dezembro de ${prox}, sempre do lote que vence primeiro; o que estiver vencido não conta. Sugestão de pedido = necessidade − parte da necessidade coberta pelo saldo. É uma estimativa pelo histórico: ajuste conforme o estoque previsto de grãos para ${prox}, o calendário de expurgos e o receituário agronômico.</p>
+    <div class="tbl-wrap" id="insResumo">${planoTabela(F)}</div>
+    <div class="toolbar" style="margin-top:8px"><button class="btn sm" data-plano-reset title="Volta os percentuais para a divisão do consumo de ${Q.ano}">↺ Usar a divisão de ${Q.ano}</button></div>
+    <p class="note">Como o painel calcula: (1) média mensal = consumo do ano ÷ meses com DOF carregado. (2) Produtos que se substituem formam um grupo (fosfetos; inseticidas líquidos), e a necessidade de ${prox} de cada produto = consumo anual do grupo (soma das médias × 12) × o percentual digitado. O percentual começa na divisão real de ${Q.ano}; 100% no total do grupo = mesmo consumo de ${Q.ano}, acima de 100% = mais uso. (3) O saldo atual é gasto mês a mês até dezembro de ${prox}: até dezembro de ${Q.ano} no ritmo médio de cada produto, e em ${prox} no ritmo planejado; cada produto usa primeiro os próprios lotes (o que vence primeiro sai primeiro) e, se faltar, o saldo de um substituto do mesmo grupo; lote vencido não conta. (4) Sugestão de pedido = o que ficar sem cobertura. Os percentuais ficam guardados neste navegador. Nos líquidos, o painel soma litros: como as doses de bula diferem entre os produtos, ajuste o percentual se a troca de um pelo outro não for litro por litro.</p>
     <h2>Consumo e saldo mês a mês — ${Q.ano}</h2>
     <div class="tbl-wrap"><table class="mensal"><thead><tr><th>Produto</th><th></th>${MESES_ABR.map(m => `<th class="n">${m}</th>`).join("")}<th class="n">Ano</th></tr></thead><tbody>
       ${P.map(linhas).join("")}
@@ -3180,7 +3238,7 @@ function resumoDe(tab) {
     if (F.aplic.length) R.push(`Aplicações no DOF ${mesLabel(F.mesDof)}: ${F.aplic.map(a => `${a.nome} (${a.forma.toLowerCase()}, ${a.quant})`).join("; ")}.`);
     const car = M.silos.filter(s => s.fito.carAte && NOW < s.fito.carAte); if (car.length) R.push(`Em carência: ${car.map(s => `${s.code} até ${fmtD(s.fito.carAte)}`).join(", ")}.`);
     F.inset.filter(i => i.sev !== "ok").forEach(i => R.push(`${i.nome}: ${i.st.toLowerCase()} (saldo ${fmtN(i.saldo)} ${i.un}).`));
-    if (F.consumo) F.consumo.prods.forEach(p => R.push(`${p.nome}: saldo ${fmtN(p.saldo)} ${p.un}; consumo em ${F.consumo.ano} de ${fmtN(p.consAno)} ${p.un} (${F.consumo.meses.length} ${F.consumo.meses.length === 1 ? "mês" : "meses"} com DOF)${p.media > 0 ? `; sugestão de pedido para ${F.consumo.ano + 1}: ${p.pedido > 0.05 ? fmtN(p.pedido) + " " + p.un : "não precisa"}` : ""}.`));
+    (F.plano || []).forEach(G => R.push(`${G.nome}: saldo ${fmtN(G.saldo)} ${G.un}; consumo em ${F.consumo.ano} de ${fmtN(G.consG)} ${G.un} (${F.consumo.meses.length} ${F.consumo.meses.length === 1 ? "mês" : "meses"} com DOF); previsto para ${F.consumo.ano + 1}: ${G.itens.map(i => `${i.p.nome} ${fmtN(i.pct, 0)}%`).join(", ")}; sugestão de pedido: ${G.pedido > 0.05 ? G.itens.filter(i => i.pedido > 0.05).map(i => `${i.p.nome} ${fmtN(i.pedido)} ${G.un}`).join(", ") : "não precisa"}.`));
     if (F.detector) R.push(`Detector de fosfina (DEPQ, item 32): ${F.detector.sim ? "Sim" : "Não"}${F.detector.obs ? " — " + F.detector.obs : ""}. Liberação da área com PH3 abaixo de ${fmtN(F.ph3, 2)} ppm (${F.ph3Fonte}).`);
   } else if (tab === "qualidade") {
     if (!M.certs.length) R.push("Nenhum certificado de classificação carregado.");
