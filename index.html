@@ -158,6 +158,7 @@ tr:last-child td{border-bottom:0}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--text-2);margin-top:8px;align-items:center}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
 .chartbox{position:relative;height:260px}
+.graf-bloco{margin-top:6px}.graf-bloco .grid{margin-top:14px}.graf-bloco h2+.grid{margin-top:0}
 
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media (max-width:860px){.two{grid-template-columns:1fr}}
@@ -414,137 +415,6 @@ details.nt .note{margin-top:6px}
 .view .card.silo{box-shadow:none}
 .view .silo .tt{font-size:12px}
 @media print{details>summary{display:none}}
-
-/* ===== v3: essencial na tela, detalhes na janela lateral ===== */
-.view .g-kpi{grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
-.view .kpi{padding:12px 14px;min-height:96px;display:flex;flex-direction:column}
-.view .kpi .val{font-size:23px;margin-top:3px}
-.view .kpi .det{margin-top:auto;padding-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.view .kpi.mut .lbl::before{display:none}
-.view .kpi.mut .val{color:var(--muted)}
-.view button.kpi[data-det] .lbl::after{content:"›";margin-left:auto;color:var(--muted);font-size:15px;line-height:1}
-.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;margin:-2px 0 12px;flex-wrap:wrap}
-.card-h h3{margin:0;display:flex;align-items:center;gap:8px}
-.card-h .toolbar{margin:0}
-.lk{background:none;border:0;padding:3px 0;color:var(--brand-2);font-weight:600;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
-.lk:hover{text-decoration:underline;text-underline-offset:3px}
-.lk::after{content:"›";font-size:16px;line-height:1}
-.lk:focus-visible,.ld:focus-visible,.arm-row:focus-visible,.sc:focus-visible{outline:2px solid var(--brand-2);outline-offset:2px}
-.chev{display:inline-block;width:8px;height:8px;border-right:1.6px solid var(--muted);border-top:1.6px solid var(--muted);transform:rotate(45deg);flex:0 0 auto;margin:0 4px 0 2px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:14px 18px}
-.stat{display:flex;flex-direction:column;gap:1px;min-width:0}
-.stat>span{font-size:12.5px;color:var(--muted)}
-.stat>b{font-size:19px;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
-.stat>small{font-size:12px;color:var(--text-2)}
-.aviso-l{font-size:13px;line-height:1.45;color:var(--warn);background:var(--warn-bg);border-radius:9px;padding:8px 11px;margin-top:12px}
-.aviso-l.crit{color:var(--crit);background:var(--crit-bg)}
-.graf .chartbox{height:240px}
-
-/* lista de detalhes */
-.ld-bloco{margin-top:6px}
-.lista-det{border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden}
-.ld{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent);padding:11px 16px;cursor:pointer;color:var(--text)}
-.ld:last-child{border-bottom:0}
-.ld:hover{background:var(--surface-2)}
-.ld-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.ld-t{font-weight:600;font-size:14px}
-.ld-s{font-size:12.5px;color:var(--muted)}
-.ld-n{min-width:26px;padding:1px 9px;border-radius:999px;background:var(--surface-2);font-size:12.5px;font-weight:700;text-align:center;color:var(--text-2);white-space:nowrap}
-.ld-n.crit{background:var(--crit-bg);color:var(--crit)} .ld-n.warn{background:var(--warn-bg);color:var(--warn)}
-
-/* janela lateral de detalhes */
-#gaveta{position:fixed;inset:0;z-index:75;display:none}
-#gaveta.on{display:block}
-.gv-fundo{position:absolute;inset:0;background:rgba(9,15,11,.42);animation:gvF .16s ease-out}
-.gv-painel{position:absolute;top:0;right:0;bottom:0;width:min(720px,100%);background:var(--bg);border-left:1px solid var(--border);box-shadow:-18px 0 48px rgba(0,0,0,.16);display:flex;flex-direction:column;animation:gvP .2s cubic-bezier(.2,.8,.2,1)}
-#gaveta.largo .gv-painel{width:min(1000px,100%)}
-.gv-cab{display:flex;align-items:flex-start;gap:12px;padding:18px 22px 14px;border-bottom:1px solid var(--border);background:var(--surface)}
-.gv-tt{flex:1;min-width:0}
-.gv-cab h2{margin:0!important;font-size:17.5px!important;font-weight:700!important;overflow-wrap:anywhere}
-.gv-cab h2::before{display:none}
-.gv-sub{font-size:13px;color:var(--muted);margin-top:3px}
-.gv-x{font-size:15px;line-height:1;padding:7px 10px!important}
-.gv-corpo{flex:1;overflow:auto;padding:18px 22px 32px;display:block!important;animation:none!important}
-.gv-corpo>h2:first-child,.gv-corpo>.card:first-child+h2{margin-top:18px}
-.gv-corpo>h2:first-child{margin-top:0}
-.gv-corpo .tbl-wrap{margin-top:4px}
-.gv-corpo .form input{width:150px}
-@keyframes gvF{from{opacity:0}to{opacity:1}}
-@keyframes gvP{from{transform:translateX(28px);opacity:.5}to{transform:none;opacity:1}}
-body.comgaveta{overflow:hidden}
-@media (max-width:700px){.gv-painel{width:100%!important;border-left:0}.gv-cab{padding:14px 16px 12px}.gv-corpo{padding:14px 16px 28px}}
-@media (prefers-reduced-motion:reduce){.gv-painel,.gv-fundo,section.view.on{animation:none}}
-
-/* armazéns */
-.lista-arm{padding:0;overflow:hidden}
-.arm-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(170px,1fr) auto;gap:18px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent);padding:12px 16px;cursor:pointer;color:var(--text)}
-.arm-row:last-child{border-bottom:0}
-.arm-row:hover{background:var(--surface-2)}
-.arm-nm{display:flex;flex-direction:column;min-width:0;gap:1px}
-.arm-nm b{font-size:14.5px}
-.arm-nm small,.arm-oc small{font-size:12.5px;color:var(--muted)}
-.arm-oc small b{color:var(--text);font-weight:650}
-.arm-oc{display:flex;flex-direction:column;gap:6px}
-.arm-oc .bar{height:8px;border:0}
-@media (max-width:640px){.arm-row{grid-template-columns:1fr auto;gap:8px 12px}.arm-oc{grid-row:2;grid-column:1}}
-
-/* visão geral */
-.geral-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
-@media (max-width:1150px){.geral-grid{grid-template-columns:1fr}}
-.card>.alerts{border:0!important;border-radius:0!important;margin:0 -14px -14px;border-top:1px solid color-mix(in srgb,var(--border) 60%,transparent)!important}
-.card>.empty{padding:4px 0}
-.rodape-dados{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px;align-items:center}
-
-/* silos */
-.silo-strip{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
-.sc{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:6px 11px;cursor:pointer;color:var(--text)}
-.sc::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted)}
-.sc.ok::before{background:var(--ok)} .sc.warn::before{background:var(--warn)} .sc.crit::before{background:var(--crit)} .sc.info::before{background:var(--info)}
-.sc-n{font-weight:700;font-size:13.5px}
-.sc-t{font-size:12.5px;color:var(--text-2)}
-.sc:hover{border-color:var(--brand-2)}
-.sc.on{border-color:var(--brand-2);box-shadow:inset 0 0 0 1px var(--brand-2);background:color-mix(in srgb,var(--brand-2) 9%,var(--surface))}
-.silo-cab h2{margin:0!important;font-size:19px!important}
-.silo-cab .sub{margin:3px 0 0}
-.heat-card .card-h{align-items:flex-start}
-.heat-card .toolbar{gap:8px 12px}
-.heat-card .legend{margin-top:10px}
-
-/* matriz de disponibilidade */
-table.mtz td.mc{text-align:center;color:var(--text-2);font-weight:500;white-space:nowrap;vertical-align:middle}
-table.mtz td.mc small{display:block;font-size:11.5px;font-weight:500;opacity:.85}
-table.mtz td.mc.crit{background:var(--crit-bg);color:var(--crit);font-weight:650}
-table.mtz td.mc.warn{background:var(--warn-bg);color:var(--warn);font-weight:650}
-table.mtz .pt{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--warn);margin-left:5px;vertical-align:2px}
-table.mtz th.mc-s{white-space:nowrap;background:var(--surface);position:static;vertical-align:middle}
-table.mtz th.mc-s .lk{font-size:13.5px;color:var(--text)}
-
-/* linhas que abrem detalhes */
-tr[data-det]{cursor:pointer}
-tr[data-det]:focus-visible td{box-shadow:inset 0 2px 0 var(--brand-2),inset 0 -2px 0 var(--brand-2)}
-td.tdc{width:22px;padding-left:0;padding-right:10px;vertical-align:middle;text-align:right}
-th:empty{width:22px}
-
-/* pessoal */
-.aptos{display:flex;flex-direction:column;gap:10px}
-.apto{display:grid;grid-template-columns:minmax(180px,300px) 1fr;gap:4px 14px;align-items:baseline}
-.apto>span{font-size:13px;color:var(--text-2)}
-.apto .chip{margin:2px 4px 2px 0}
-@media (max-width:640px){.apto{grid-template-columns:1fr}}
-
-/* relatórios: elementos de tela saem */
-.folha.rel .chev,.folha.rel .lk,.folha.rel .tdc,.folha.rel .ld-bloco{display:none!important}
-.folha.rel .rel-det{margin-top:6px}
-.folha.rel .arm-row{padding:6px 8px;gap:10px}
-.folha.rel .silo-strip{display:none}
-
-/* estados vazios */
-.vazio-card{padding:22px 24px;max-width:760px}
-.vazio-card b{font-size:15px}
-.vazio-card p{margin:6px 0 0;color:var(--text-2);font-size:14px}
-/* títulos longos dos pontos de atenção: duas linhas fechado, texto inteiro aberto */
-.view details.al:not([open]) .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@media (max-width:600px){.view details.al .m{display:none}.view details.al .r{padding-left:14px}}
 </style>
 </head>
 <body>
@@ -1365,7 +1235,7 @@ function buildModel() {
   if (armGranel && ocLin.length && silos.length) {
     const tCap = silos.reduce((s, x) => s + (x.t || 0), 0), dif = armGranel.saldoT - tCap;
     if (armGranel.saldoT > capTot * 1.02) addA("warn", "Estoque", `${armGranel.code}: o controle de estoque registra ${fmtT(armGranel.saldoT, 0)}, acima da capacidade efetiva dos ${silos.length} silos (${fmtT(capTot, 0)})`, `A capacidade efetiva considera ${fmtT(silos[0].capI.nominal, 0)} nominais por silo, massa específica de ${fmtN(C.densGrao, 2)} t/m³ e cone de grãos com ângulo de repouso de ${fmtN(C.angRepouso, 0)}°. Conferir os parâmetros na aba Config e fazer a cubagem dos silos para confrontar o estoque físico com o SAAGRA.`, "estoque");
-    if (armGranel.saldoT > 1 && Math.abs(dif) / armGranel.saldoT > 0.15) addA("warn", "Estoque", `Silos: pela planilha de ocupação haveria ≈ ${fmtT(tCap, 0)}; o controle de estoque registra ${fmtT(armGranel.saldoT, 0)} (diferença de ${fmtT(Math.abs(dif), 0)}, ≈ ${fmtN(Math.abs(dif) / (capTot / silos.length), 1)} silo(s) cheio(s))`, "Atualizar a planilha de ocupação dos silos. Se a diferença continuar, fazer a cubagem (medição do nível de grãos em cada silo) para confrontar o estoque físico com o saldo do controle de estoque.", "estoque");
+    if (armGranel.saldoT > 1 && Math.abs(dif) / armGranel.saldoT > 0.15) addA("warn", "Estoque", `Silos: pela planilha de ocupação haveria ≈ ${fmtT(tCap, 0)}; o SAAGRA registra ${fmtT(armGranel.saldoT, 0)} (diferença de ${fmtT(Math.abs(dif), 0)}, ≈ ${fmtN(Math.abs(dif) / (capTot / silos.length), 1)} silo(s) cheio(s))`, "Atualizar a planilha de ocupação dos silos. Se a diferença continuar, fazer a cubagem (medição do nível de grãos em cada silo) para confrontar o estoque físico com o saldo do SAAGRA.", "estoque");
   }
 
   /* ---------- termometria ---------- */
@@ -1625,7 +1495,7 @@ function buildModel() {
     const sC = dof.secoes.find(s => s.tipo === "Convencional");
     if (sC && sC.total && rep && est.ate && mesKey(mesDe(est.ate)) === mesKey(dof.mes)) {
       const conv = armazens.filter(a => !a.granel).reduce((s, a) => s + a.saldoT, 0) * 1000;
-      if (conv > 0 && Math.abs(conv - sC.total.atual) / conv > 0.005) addA("info", "Tratamentos", `DOF ${mesLabel(dof.mes)}: saldo convencional (${fmtT(sC.total.atual / 1000)}) difere do controle de estoque (${fmtT(conv / 1000)})`, "Conferir os saldos lançados no DOF com o Controle de Estoque do mesmo mês.", "fito");
+      if (conv > 0 && Math.abs(conv - sC.total.atual) / conv > 0.005) addA("info", "Tratamentos", `DOF ${mesLabel(dof.mes)}: saldo convencional (${fmtT(sC.total.atual / 1000)}) difere do SAAGRA (${fmtT(conv / 1000)})`, "Conferir os saldos lançados no DOF com o Controle de Estoque do mesmo mês.", "fito");
     }
     const citados = new Set([...(dof.correia ? dof.correia.silos : []), ...dof.semExpurgo]);
     const vaziosCitados = [...citados].filter(n => siloDe["Silo " + n] && siloDe["Silo " + n].vazio);
@@ -1832,7 +1702,7 @@ function goRef(ref) {
 }
 function alertList(list, max) {
   if (!list.length) return `<div class="empty">Nenhum ponto de atenção.</div>`;
-  const item = a => `<details class="al ${a.sev}"><summary><span class="dot"></span><span class="t">${esc(String(a.title).charAt(0).toUpperCase() + String(a.title).slice(1))}</span><span class="m">${esc(a.mod)}</span></summary>
+  const item = a => `<details class="al ${a.sev}"><summary><span class="dot"></span><span class="t">${esc(a.title)}</span><span class="m">${esc(a.mod)}</span></summary>
       <div class="r">${esc(a.rec)}${a.ref ? ` <a href="#" data-go="${esc(a.ref)}">Abrir seção →</a>` : ""}</div></details>`;
   const shown = max ? list.slice(0, max) : list, resto = max ? list.slice(max) : [];
   return `<div class="alerts">${shown.map(item).join("")}</div>
@@ -1883,6 +1753,62 @@ function armazensResumo() {
     return {nome: c ? c.nome : nome, a, top: a ? a.itens.filter(i => i.t > 0.0005).sort((x, y) => y.t - x.t) : [], qs, c};
   });
 }
+function renderGeral() {
+  const S = M.silos, ativos = S.filter(s => s.monit);
+  const tAl = ativos.filter(s => s.T.sev === "crit" || s.T.sev === "warn"), tCrit = tAl.filter(s => s.T.sev === "crit").length;
+  const Ts = Object.values(M.thermo), totC = Ts.reduce((a, T) => a + T.cabos.length, 0), offC = Ts.reduce((a, T) => a + T.semLeitura.length, 0);
+  const expA = M.fito.alvos.filter(a => a.sev === "crit").length, expP = M.fito.alvos.filter(a => a.sev === "warn").length;
+  const pv = M.equipe.reduce((n, e) => n + ["nr33v", "nr35v", "asov"].filter(k => e[k].sev === "crit").length, 0) + M.treins.filter(t => t.sev === "crit").length;
+  const pa = M.equipe.reduce((n, e) => n + ["nr33v", "nr35v", "asov"].filter(k => e[k].sev === "warn").length, 0) + M.treins.filter(t => t.sev === "warn").length;
+  const insV = M.fito.inset.filter(i => i.sev === "crit").length, insA = M.fito.inset.filter(i => i.sev === "warn").length;
+  const qA = M.certs.filter(c => c.sev === "warn").length;
+  const pAb = M.pends.filter(p => p.aberta), fr = fotoResumo();
+  const al = [...M.alerts, ...fotoAlertas()].sort((a, b) => SEV[b.sev] - SEV[a.sev]);
+  const fontes = [
+    ["Termometria (PDF diário)", DATA.term.length, DATA.term.length ? "última leitura em " + fmtDH(new Date(Math.max(...DATA.term.map(t => +new Date(t.date))))) + (M.termRel.length ? (M.termRel.some(t => t.check && t.check.prob.length) ? " · conferência com divergência" : M.termRel.every(t => t.check) ? ` · ${M.termRel.reduce((a, t) => a + t.n, 0)} valores conferidos` : "") : "") : null, "confiab"],
+    ["Ocupação dos silos (planilha)", DATA.ocup.length, M.ocLin.length ? "atualizada em " + fmtD(M.ocLin[M.ocLin.length - 1].d) : null, "silos"],
+    ["Controle de Estoque", DATA.estoque.length, M.est.ate ? "posição de " + fmtD(M.est.ate) : null, "estoque"],
+    ["DOF", DATA.dof.length, M.fito.mesDof ? "mês " + mesLabel(M.fito.mesDof) : null, "fito"],
+    ["DEPQ", DATA.depq.length, M.fito.mesDepq ? "mês " + mesLabel(M.fito.mesDepq) : null, "pessoal"],
+    ["Certificados de classificação", DATA.certs.length, DATA.certs.length ? DATA.certs.length + " laudo(s)" : null, "qualidade"],
+    ["Fotos", FOTOS.length, FOTOS.length ? Object.entries(fr.porTipo).map(([k, n]) => `${n} de ${FOTO_TIPOS[k].curto.toLowerCase()}`).join(", ") : null, "fotos"],
+    ["Logo dos croquis (pasta Identidade_Visual)", DATA.logo ? 1 : 0, DATA.logo ? "carregada" : null, "geral"],
+    ["Ocupação dos armazéns (planilha)", (DATA.ocupArm || []).length, Object.keys(M.quadras || {}).length ? Object.entries(M.quadras).map(([k, o]) => `${k} em ${fmtD(toDate(o.data))}`).join(" · ") : null, "estoque"],
+    ["Croqui da UA (mapa_ua.json)", DATA.mapa ? 1 : 0, DATA.mapa ? "planta carregada" : null, "mapa"],
+    ["Cadastros manuais (planilha do painel)", DATA.plan ? 1 : 0, DATA.plan ? (DATA.plan._file || "carregada") : null, "manut"],
+  ];
+  $("#v-geral").innerHTML = `
+    <h2>Situação em ${fmtD(NOW)}</h2>
+    <div class="grid g-kpi">
+      ${kpi("ok", "Estoque total", M.est.rep ? fmtN(M.est.totalT, 0) + " t" : "–", M.est.rep ? `${M.est.valor != null ? fmtR(M.est.valor) + " · " : ""}posição de ${fmtD(M.est.ate)}` : "sem Controle de Estoque", "estoque")}
+      ${kpi(tCrit ? "crit" : tAl.length ? "warn" : "ok", "Silos com alerta térmico", tAl.length, `${tCrit ? tCrit + " crítico(s) · " : ""}${ativos.length} silo(s) com leitura de termometria`, "silos")}
+      ${kpi(offC ? "warn" : "ok", "Cabos de termometria sem leitura", totC ? `${offC} de ${totC}` : "–", "ver confiabilidade", "confiab")}
+      ${kpi(expA ? "crit" : expP ? "warn" : "ok", "Expurgos atrasados", expA, `${expP} previsto(s) para este mês`, "fito")}
+      ${kpi(insV ? "crit" : insA ? "warn" : "ok", "Inseticidas vencidos", insV, `${insA} a vencer em ${M.C.avisoInset} dias`, "fito")}
+      ${kpi(pv ? "crit" : pa ? "warn" : "ok", "Capacitações e ASO vencidos", pv, `${pa} a vencer em ${M.C.avisoVenc} dias`, "pessoal")}
+      ${kpi(qA ? "warn" : "ok", "Laudos com ressalva", qA, `${M.certs.length} certificado(s) lido(s)`, "qualidade")}
+      ${kpi(fr.pragas30 ? "warn" : "ok", "Registros de pragas (30 dias)", fr.pragas30, `${fr.total} foto(s) na pasta`, "fotos")}
+      ${M.pends.length ? kpi(pAb.some(p => p.atraso > 0) ? "crit" : pAb.length ? "warn" : "ok", "Pendências abertas", pAb.length, `${pAb.filter(p => p.atraso > 0).length} com prazo vencido`, "manut") : ""}
+    </div>
+    <h2>Silos</h2>
+    <p class="sub">${M.armGranel ? `${esc(M.armGranel.code)}: ${fmtT(M.armGranel.saldoT, 0)} a granel (controle de estoque, ${fmtD(M.est.ate)}).` : ""} ${M.ocLin.length ? `Ocupação informada em ${fmtD(M.ocLin[M.ocLin.length - 1].d)}.` : "Ocupação dos silos ainda não informada: salve a planilha de ocupação na pasta."} Toque no silo para ver a termometria.</p>
+    <div class="grid g-silos">${S.map(siloCard).join("") || '<div class="empty">Nenhum silo identificado. Carregue os relatórios de termometria ou a planilha de ocupação.</div>'}</div>
+    <h2>Armazéns</h2>
+    <div class="grid g-2">${armazensResumo().map(r => `<button class="card silo" data-go="estoque"><div class="hd"><span class="nm">${esc(r.nome)}</span>${r.a ? badge("ok", fmtN(r.a.saldoT, 0) + " t") : badge("mut", "sem saldo no SAAGRA")}</div>
+      ${r.a ? `<div class="tt">${r.top.length} produto(s) com saldo${M.est.valor != null ? " · " + fmtR(r.a.valor) : ""}</div><div class="pr">${esc(r.top.slice(0, 4).map(i => `${titulo(i.produto)} (${fmtN(i.t, 0)} t)`).join(" · ") || "—")}${r.top.length > 4 ? ` · + ${r.top.length - 4}` : ""}</div>` : ""}
+      ${r.qs ? `<div class="tt"><b>${r.qs.n} quadra(s):</b> ${esc(r.qs.txt)}</div>` : ""}</button>`).join("") || '<div class="empty">Sem Controle de Estoque carregado.</div>'}</div>
+    <h2>Pontos de atenção <span class="h2n">${al.length}</span></h2>
+    <p class="sub">Do mais grave para o menos grave. Clique no item para ver a providência.</p>
+    ${alertList(al, 8)}
+    <details class="secao"><summary>Documentos lidos <span class="h2n">${fontes.filter(f => f[1]).length} de ${fontes.length}</span></summary>
+    <div class="tbl-wrap"><table><thead><tr><th>Fonte</th><th class="n">Arquivos</th><th>Referência</th><th>Situação</th></tr></thead><tbody>
+      ${fontes.map(([n, q, ref, tab]) => `<tr><td><a href="#" data-go="${tab}">${n}</a></td><td class="n">${q}</td><td>${esc(ref || "—")}</td><td>${q ? badge("ok", "Lido") : badge("mut", "Não encontrado")}</td></tr>`).join("")}
+    </tbody></table></div></details>
+    ${typeof dicaPasta === "function" ? dicaPasta() : ""}
+    ${DATA.ignorados && DATA.ignorados.length ? `<details class="dq"><summary>${DATA.ignorados.length} arquivo(s) da pasta não foram reconhecidos</summary><ul>${DATA.ignorados.slice(0, 60).map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}
+    ${FOTOS_HEIC ? `<p class="note">${FOTOS_HEIC} foto(s) em formato HEIC não foram lidas: o navegador não exibe esse formato. Exporte as fotos como JPG.</p>` : ""}
+    ${M.dq.length ? `<details class="dq"><summary>Verificação dos dados: ${M.dq.length} aviso(s)</summary><ul>${M.dq.slice(0, 80).map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}`;
+}
 
 /* ---------- silos e termometria ---------- */
 function tempColor(t) {
@@ -1922,13 +1848,84 @@ function heatHTML(T, dk) {
       ${T.sensores.map(s => `<tr><th>${nomeSens(s)}</th>${T.cabos.map(c => cel(c, s)).join("")}</tr>`).join("")}</tbody></table>`;
   }
   const nVal = Object.keys(raw).length + susp.length;
-  return `<p class="sub" style="margin:0 0 10px">${rp ? `Relatório de <b>${fmtDH(rp.d)}</b>` : `Leitura de ${fmtD(new Date(dk))} (planilha)`} · ${nVal} valor(es) neste silo${ult ? "" : " · <b>leitura anterior, não é a mais recente</b>"}.</p>
+  return `<p class="sub" style="margin:0 0 10px">${rp ? `Relatório de <b>${fmtDH(rp.d)}</b> · arquivo ${esc(rp.file)}` : `Leitura de ${fmtD(new Date(dk))} (planilha)`} · ${nVal} valor(es) neste silo${ult ? "" : " · <b>leitura anterior, não é a mais recente</b>"}.</p>
     <div style="overflow-x:auto">${tab}</div>
     <div class="legend"><span><i style="background:${tempColor(16)}"></i>&lt; 18 °C</span><span><i style="background:${tempColor(21)}"></i>18–${C.tAtt - 2} °C</span><span><i style="background:${tempColor(C.tAtt)}"></i>≥ ${C.tAtt} °C atenção</span><span><i style="background:${tempColor(C.tCrit)}"></i>≥ ${C.tCrit} °C crítico</span>${Object.keys(fora).length ? '<span><i class="ar"></i>ar (acima do nível informado)</span>' : ""}
-    <span>"–" = sem valor · contorno vermelho = crítico${ult ? " · número menor = variação desde a leitura anterior" : ""}</span></div>`;
+    <span>${heatModo === "pdf" ? "Mesma disposição do relatório: cada linha é um cabo e cada coluna um sensor, da base para o topo." : "Corte do silo: linhas de cima para baixo = do topo para a base."} Os números são os do relatório; as cores seguem os limites do painel (${C.tAtt} e ${C.tCrit} °C), não as cores do PDF.${ult ? " Número menor = variação desde a leitura anterior." : ""} Contorno vermelho = crítico. "–" = sem valor no relatório. Tracejado laranja = leitura implausível; tracejado azul = descalibrado; pontilhado = leitura suspeita.</span></div>`;
 }
 /* informa quantas leituras entram no gráfico e quantos relatórios ficaram fora do período */
 const unidSiloG = u => { const mp = DATA && DATA.mapa; return mp && mp.termometria && mp.termometria[u] != null ? +mp.termometria[u] : u; };
+function notaPeriodoTerm(T) {
+  const n = siloNum(selSilo), ult = DATA.term.filter(r => r.date).sort((a, b) => a.date.localeCompare(b.date)).pop();
+  let vazio = "";
+  if (ult && n != null) {
+    const us = (ult.unidades || []).filter(u => unidSiloG(u) === n);
+    if (us.length && !ult.readings.some(x => us.includes(x.u))) vazio = ` <b>No relatório mais recente (${fmtDH(new Date(ult.date))}) nenhum cabo deste silo tem leitura</b>: os campos vieram em branco no próprio PDF. Verifique a comunicação da central de termometria com este silo.`;
+  }
+  const tot = T && T.series ? T.series.length : 0;
+  return `<p class="note" style="margin:8px 0 0">O gráfico mostra as últimas ${Math.min(5, tot)} leituras deste silo (dias em que o relatório trouxe valores para ele).${vazio}</p>`;
+}
+function renderSilos() {
+  const silos = M.silos, codes = silos.map(s => s.code);
+  if (!selSilo || !codes.includes(selSilo)) {
+    const w = silos.filter(s => s.monit).sort((a, b) => SEV[b.T.sev] - SEV[a.T.sev]);
+    selSilo = (w[0] || silos.find(s => s.T) || silos[0] || {}).code || null;
+  }
+  const S = M.siloDe[selSilo];
+  if (!S) { $("#v-silos").innerHTML = '<div class="empty">Nenhum silo identificado. Salve os relatórios de termometria e a planilha de ocupação na pasta da UA.</div>'; return; }
+  const T = S.T, aer = M.aer[selSilo] || [], com = S.monit;
+  if (T && selLeit != null && !T.raw[selLeit] && !(T.suspD[selLeit] || []).length) selLeit = null;
+  const dkSel = T ? (selLeit != null ? selLeit : T.lastDk) : null;
+  const heat = T ? heatHTML(T, dkSel) : '<div class="empty">Sem leituras de termometria para este silo no período.</div>';
+  const opts = silos.map(s => `<option value="${esc(s.code)}"${s.code === selSilo ? " selected" : ""}>${esc(s.code)}${s.vazio ? " – 0% (estimado)" : s.prod ? " – " + esc(s.prod) : ""}${s.monit && s.T.sev !== "ok" ? " (" + SEV_LBL[s.T.sev] + ")" : ""}</option>`).join("");
+  $("#v-silos").innerHTML = `
+    <div class="toolbar"><label>Silo <select id="selSilo">${opts}</select></label>
+      ${T ? `<span class="sub" style="margin:0">Última leitura: ${T.repD[T.lastDk] ? fmtDH(T.lastD) : fmtD(T.lastD)}${T.prevD ? ` · anterior: ${fmtD(T.prevD)}` : " · primeira leitura (sem comparação)"}${T.amb != null ? ` · ambiente ${fmtN(T.amb, 0)} °C` : ""}</span>` : ""}</div>
+    <div class="grid g-silos" style="margin-bottom:12px">${silos.map(siloCard).join("")}</div>
+    <div class="two">
+      <div class="card"><h3>${esc(selSilo)} — resumo</h3>
+        <dl class="kv">
+          <dt>Ocupação estimada</dt><dd>${S.ocup != null ? "≈ " + fmtN(S.ocup * 100, 0) + "% (planilha de " + fmtD(S.ocupData) + ")" : "não informada"}</dd>
+          <dt>Produto</dt><dd>${esc(S.prod || "—")}</dd>
+          <dt>Quantidade estimada</dt><dd>${S.t != null && !S.vazio ? `≈ ${fmtT(S.t, 0)} <span class="note" style="font-weight:400">(${S.tFonte})</span>` : "—"}</dd>
+          <dt>Capacidade efetiva</dt><dd>≈ ${fmtT(S.capEf, 0)} <span class="note" style="font-weight:400">(${fmtN(S.capI.fator * 100, 0)}% dos ${fmtT(S.cap, 0)} nominais)</span></dd>
+          <dt>Temperatura média</dt><dd>${com ? fmtN(T.avg) + " °C" : "—"}</dd>
+          <dt>Temperatura máxima</dt><dd>${com ? `${fmtTp(T.max.t)} °C (cabo ${T.max.c}, sensor ${T.max.s})` : "—"}</dd>
+          ${T && T.nFora ? `<dt>Relatório inteiro</dt><dd>${`máx. ${fmtTp(T.maxRaw)} °C · méd. ${fmtN(T.avgRaw)} °C <span class="note" style="font-weight:400">(${T.nRaw} sensores${T.nFora ? ", " + T.nFora + " no ar" : ""}${T.susp.length ? "; " + T.susp.length + " implausível(is) à parte" : ""})</span>`}</dd>` : ""}
+          <dt>Situação térmica</dt><dd>${badge(S.status.sev, S.status.txt)}</dd>
+          <dt>Último expurgo</dt><dd>${S.fito.ultExp ? `${fmtD(S.fito.ultExp)} (há ${S.fito.diasExp} dias)` : S.fito.semExp ? "sem expurgo (DOF)" : "sem registro"}</dd>
+          <dt>Carência</dt><dd>${S.fito.carAte && NOW < S.fito.carAte ? badge("warn", "até " + fmtD(S.fito.carAte)) + ` <span class="note" style="font-weight:400">${esc(S.fito.carTxt)}</span>` : "sem carência ativa"}</dd>
+          <dt>Última aeração</dt><dd>${aer[0] ? `${fmtD(aer[0].d)} · ${esc(aer[0].tipo || "")}${aer[0].h != null ? " · " + fmtN(aer[0].h) + " h" : ""}` : "sem registro"}</dd>
+        </dl>
+      </div>
+      <div class="card"><h3>Evolução da temperatura</h3><div class="chartbox"><canvas id="chSilo" aria-label="Temperatura média e máxima por leitura"></canvas></div>${notaPeriodoTerm(T)}</div>
+    </div>
+    <h2>Mapa de temperaturas — ${esc(selSilo)}</h2>
+    ${T ? `<div class="toolbar"><label>Leitura <select id="selLeit">${T.dates.slice().reverse().map(dk => `<option value="${dk}"${dk === dkSel ? " selected" : ""}>${T.repD[dk] ? fmtDH(T.repD[dk].d) : fmtD(new Date(dk))}${dk === T.lastDk ? " (mais recente)" : ""}</option>`).join("")}</select></label>
+      <button class="btn sm" id="btnHeat" title="Alternar a disposição da tabela">${heatModo === "pdf" ? "Ver em corte do silo (topo em cima)" : "Ver como no relatório (PDF)"}</button></div>` : ""}
+    <div class="card">${heat}</div>
+    <h2>Diagnóstico e recomendações</h2>
+    ${alertList(T ? T.notes.map(n => ({...n, mod: "Termometria"})) : [])}
+    <h2>Assistente de aeração</h2>
+    <div class="card">
+      <p class="sub" style="margin-top:0">Informe as condições do ar agora (termo-higrômetro ou estação local). A decisão segue os critérios da Norma CONAB 30.101 (Cap. III-VI, itens 3 e 4) usando a média e a máxima da última leitura do ${esc(selSilo)}.</p>
+      <div class="form">
+        <label>Temperatura do ar (°C)<input id="aT" type="number" step="0.1" inputmode="decimal"></label>
+        <label>Umidade relativa (%)<input id="aU" type="number" step="1" inputmode="numeric"></label>
+        <label>Média da massa (°C)<input id="aM" type="number" step="0.1" value="${com ? T.avg.toFixed(1) : ""}"></label>
+        <label>Máxima da massa (°C)<input id="aX" type="number" step="0.1" value="${com ? T.max.t.toFixed(1) : ""}"></label>
+        <button class="btn pri" id="aGo">Avaliar</button>
+      </div>
+      <div id="aOut"></div>
+    </div>
+    ${aer.length ? `<h2>Registros de aeração — ${esc(selSilo)}</h2><div class="tbl-wrap"><table><thead><tr><th>Data</th><th>Início</th><th>Fim</th><th class="n">Horas</th><th>Tipo</th><th class="n">T ar (°C)</th><th class="n">UR (%)</th><th>Operador</th><th>Obs.</th></tr></thead><tbody>
+      ${aer.map(a => `<tr><td>${fmtD(a.d)}</td><td>${esc(fmtHora(a.ini))}</td><td>${esc(fmtHora(a.fim))}</td><td class="n">${fmtN(a.h)}</td><td>${esc(a.tipo)}</td><td class="n">${fmtN(a.tamb)}</td><td class="n">${fmtN(a.ur, 0)}</td><td>${esc(a.op)}</td><td>${esc(a.obs)}</td></tr>`).join("")}</tbody></table></div>` : ""}`;
+  $("#selSilo").onchange = e => { selSilo = e.target.value; selLeit = null; renderSilos(); };
+  if ($("#selLeit")) $("#selLeit").onchange = e => { selLeit = +e.target.value; if (selLeit === T.lastDk) selLeit = null; renderSilos(); };
+  if ($("#btnHeat")) $("#btnHeat").onclick = () => { heatModo = heatModo === "pdf" ? "corte" : "pdf"; lsSet("painelUA.v2.heat", heatModo); renderSilos(); };
+  $("#aGo").onclick = aeracao;
+  if (currentTab === "silos") drawSiloChart();
+}
 function aeracao() {
   const tA = num($("#aT").value), ur = num($("#aU").value), tM = num($("#aM").value), tX = num($("#aX").value), out = $("#aOut");
   if (tA == null || ur == null || tM == null) { out.innerHTML = `<div class="verdict warn"><strong>Preencha temperatura do ar, umidade relativa e média da massa.</strong></div>`; return; }
@@ -1963,6 +1960,62 @@ function drawSiloChart() {
 }
 
 /* ---------- confiabilidade da termometria ---------- */
+function confiabHTML(print) {
+  const Ts = Object.values(M.thermo).sort((a, b) => (a.n || 0) - (b.n || 0));
+  const totC = Ts.reduce((a, T) => a + T.cabos.length, 0), offC = Ts.reduce((a, T) => a + T.semLeitura.length, 0);
+  const allS = Ts.flatMap(T => T.saude), disp = allS.filter(h => h.avail != null);
+  const dispMed = disp.length ? disp.reduce((a, h) => a + h.avail, 0) / disp.length : null;
+  const longo = allS.filter(h => h.run && h.desde && daysBetween(h.desde, NOW) >= 7).length;
+  const susp = Ts.flatMap(T => T.suspeitos.map(x => ({...x, silo: T.silo})));
+  const ab = M.ocorr.filter(o => o.aberta), conc = M.ocorr.filter(o => !o.aberta && o.rp && o.dias != null);
+  const tmr = conc.length ? conc.reduce((a, o) => a + o.dias, 0) / conc.length : null;
+  const nDias = Math.max(0, ...Ts.map(T => T.saude[0] ? T.saude[0].n : 0)), maxC = Math.max(0, ...Ts.flatMap(T => T.cabos));
+  const colsC = Array.from({length: maxC}, (_, i) => i + 1).sort((a, b) => (a === M.C.caboCentral) - (b === M.C.caboCentral) || a - b);
+  const cell = (T, c) => {
+    const h = T.saude.find(x => x.c === c); if (!h) return `<td style="color:var(--muted)">—</td>`;
+    const ns = T.suspeitos.filter(x => x.c === c).length; let sev, txt;
+    if (h.run) { sev = "crit"; txt = h.nunca ? `sem leitura<br><small>todo o período</small>` : `sem leitura<br><small>desde ${fmtD(h.desde)}</small>`; }
+    else if (h.avail < 0.9) { sev = "warn"; txt = `${fmtN(h.avail * 100, 0)}%<br><small>falhas no período</small>`; } else { sev = "ok"; txt = `${fmtN(h.avail * 100, 0)}%`; }
+    return `<td style="text-align:center;${sev === "ok" ? "color:var(--text-2);font-weight:500" : `background:var(--${sev}-bg);color:var(--${sev});font-weight:600`}">${txt}${ns ? `<br><small style="color:var(--warn)">${ns} sensor(es) suspeito(s)</small>` : ""}${h.run && !h.ocorr ? `<br><small style="color:var(--text-2);font-weight:400">sem ocorrência aberta</small>` : ""}</td>`;
+  };
+  const fortes = susp.filter(x => !x.tipo.startsWith("Possível")).length, fracos = susp.length - fortes;
+  return `
+    <h2>Termometria: confiabilidade${print ? " — " + esc(M.C.nome) : ""}</h2>
+    <p class="sub">Calculado automaticamente a partir dos relatórios de termometria dos últimos ${M.C.histDias} dias (${nDias} leitura(s) no período). ${print ? "Emitido em " + fmtDH(new Date()) + "." : ""}</p>
+    <div class="grid g-kpi">
+      ${kpi(offC ? "crit" : "ok", "Cabos com leitura hoje", `${totC - offC} de ${totC}`, `${offC} sem leitura`)}
+      ${kpi(dispMed != null && dispMed < 0.9 ? "warn" : "ok", "Disponibilidade média", dispMed != null ? fmtN(dispMed * 100, 0) + "%" : "–", "leituras com dado / leituras no período")}
+      ${kpi(longo ? "crit" : "ok", "Cabos parados há 7 dias ou mais", longo, "exigem cobrança formal")}
+      ${kpi(fortes ? "warn" : "ok", "Sensores com leitura suspeita", fortes, `implausível, fora do padrão, parou ou descalibrado${fracos ? ` · + ${fracos} possível(is) travado(s)` : ""}`)}
+      ${kpi(ab.length ? "warn" : "ok", "Ocorrências abertas", ab.length, ab.length ? `a mais antiga há ${Math.max(...ab.map(o => o.dias || 0))} dias` : "nenhuma registrada")}
+      ${kpi("ok", "Tempo médio de reparo", tmr != null ? fmtN(tmr, 0) + " dias" : "–", `${conc.length} ocorrência(s) concluída(s)`)}
+    </div>
+    <h2>Disponibilidade por silo e cabo</h2>
+    <p class="sub">Percentual de leituras com dado no período. Em destaque, só os cabos com falha.</p>
+    <div class="tbl-wrap"><table><thead><tr><th>Silo</th>${colsC.map(c => `<th style="text-align:center">Cabo ${c}${c === M.C.caboCentral ? " (central)" : ""}</th>`).join("")}</tr></thead><tbody>
+      ${Ts.map(T => `<tr><td><b>${esc(T.silo)}</b>${T.vazio ? '<br><small style="color:var(--muted)">vazio</small>' : ""}</td>${colsC.map(c => cell(T, c)).join("")}</tr>`).join("") || vazioTxt(1, "Sem leituras de termometria.")}
+    </tbody></table></div>
+    <h2>Sensores com leitura suspeita</h2>
+    <div class="tbl-wrap"><table><thead><tr><th>Silo</th><th>Cabo</th><th>Sensor</th><th>Situação</th><th>Detalhe</th></tr></thead><tbody>
+      ${susp.map(x => `<tr><td>${esc(x.silo)}</td><td>Cabo ${x.c}${x.c === M.C.caboCentral ? " (central)" : ""}</td><td>Sensor ${x.s}</td><td>${badge(x.descal || x.tipo.startsWith("Leitura") ? "crit" : x.tipo.startsWith("Possível") ? "info" : "warn", x.tipo)}</td><td>${esc(x.det)}</td></tr>`).join("") || vazioTxt(5, "Nenhum sensor suspeito.")}
+    </tbody></table></div>
+    <p class="note">"Fora do padrão dos vizinhos" e "possível travado" são indícios, não diagnóstico: um foco real também pode destoar dos vizinhos. Por isso essas leituras continuam nos alertas até a conferência com referência (aba Termometria_Verificação da planilha de cadastros).</p>
+    <h2>Relatórios de termometria lidos</h2>
+    <p class="sub">Cada número do PDF é associado à coluna do sensor pela posição e a leitura é conferida linha por linha. Quando há mais de um relatório no mesmo dia, vale o mais recente.</p>
+    <div class="tbl-wrap"><table><thead><tr><th>Data e hora</th><th>Arquivo</th><th class="n">Valores no PDF</th><th class="n">Valores lidos</th><th>Silos</th><th>Conferência</th></tr></thead><tbody>
+      ${M.termRel.map(t => `<tr><td>${fmtDH(t.d)}</td><td style="overflow-wrap:anywhere">${esc(t.file)}</td><td class="n">${t.check ? t.check.tokens : "–"}</td><td class="n">${t.n}</td><td>${t.unidades.join(", ")}</td><td>${!t.check ? badge("info", "Sem conferência") : t.check.prob.length ? badge("crit", "Divergência") + `<div class="note" style="margin:2px 0 0">${esc(t.check.prob.slice(0, 3).join("; "))}</div>` : badge("ok", "Confere")}${t.usado ? "" : `<div class="note" style="margin:2px 0 0">não usado: há leitura mais recente no mesmo dia</div>`}</td></tr>`).join("") || vazioTxt(6, "Nenhum relatório de termometria no período.")}
+    </tbody></table></div>
+    <h2>Ocorrências de manutenção</h2>
+    <div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Abertura</th><th>Silo</th><th>Cabo</th><th>Sensor</th><th>Problema</th><th>Chamado/OS</th><th class="n">Dias</th><th>Situação</th></tr></thead><tbody>
+      ${M.ocorr.map(o => `<tr><td>${esc(o.id)}</td><td>${fmtD(o.ab)}</td><td>${esc(o.silo)}</td><td>${o.c ?? ""}</td><td>${o.s ?? ""}</td><td>${esc(o.prob)}</td><td>${esc(o.os)}</td><td class="n">${o.dias ?? ""}</td><td>${o.aberta ? badge(o.dias > M.C.prazoRep ? "crit" : "warn", o.dias > M.C.prazoRep ? "Atrasada" : o.st) : badge("ok", o.st + (o.rp ? " em " + fmtD(o.rp) : ""))}</td></tr>`).join("") || vazioTxt(9, "Nenhuma ocorrência registrada. Registre as falhas na aba Termometria_Ocorrências da planilha de cadastros.")}
+    </tbody></table></div>
+    <h2>Verificações com termômetro de referência</h2>
+    <div class="tbl-wrap"><table><thead><tr><th>Data</th><th>Silo</th><th>Cabo</th><th>Sensor</th><th class="n">Sistema (°C)</th><th class="n">Referência (°C)</th><th class="n">Desvio (°C)</th><th>Resultado</th></tr></thead><tbody>
+      ${Object.entries(M.verif).flatMap(([silo, o]) => Object.values(o).map(v => ({...v, silo}))).sort((a, b) => b.d - a.d).map(v => `<tr><td>${fmtD(v.d)}</td><td>${esc(v.silo)}</td><td>${v.c}</td><td>${v.s}</td><td class="n">${fmtN(v.sis)}</td><td class="n">${fmtN(v.ref)}</td><td class="n">${v.desvio > 0 ? "+" : ""}${fmtN(v.desvio)}</td><td>${badge(v.descal ? "crit" : "ok", v.descal ? "Reprovado" : "Aprovado")}</td></tr>`).join("") || vazioTxt(8, "Nenhuma verificação registrada.")}
+    </tbody></table></div>
+    <p class="note">Tolerância usada: ±${fmtN(M.C.tolVer, 1)} °C. A verificação periódica da termometria é boa prática; nas normas CONAB consultadas, a calibração obrigatória com cronograma se refere a balanças e medidores de umidade.</p>`;
+}
+function renderConfiab() { $("#v-confiab").innerHTML = confiabHTML(false); }
 
 /* ---------- estoque ---------- */
 /* explicação do cálculo da capacidade efetiva dos silos, com os números usados */
@@ -1983,6 +2036,32 @@ function capacidadeHTML() {
     </ol>
     <p class="note">Diâmetro interno = diâmetro externo do croqui (área de 171,87 m², ≈ 14,79 m) menos a parede de 20 cm dos dois lados${geo ? `; altura do cilindro de ${f(c.H)} m informada pelo RT` : ""}. Massa específica de 750 kg/m³ e ângulo de repouso de cerca de 35° para milho com 13% de umidade, conforme o material técnico do projeto; soja e trigo têm outros valores. Diâmetro, altura e capacidade de projeto podem ser ajustados na aba Config da planilha de cadastros.</p></div>`;
 }
+function renderEstoque() {
+  if (!M.est.rep) { $("#v-estoque").innerHTML = `<h2>Estoque</h2><div class="empty">Nenhum Controle de Estoque carregado. Salve na pasta Controle_de_Estoque os PDFs do "Demonstrativo de Estoque e Faturamento" de cada armazém (um por mês).</div>`; return; }
+  const linha = i => `<tr><td>${esc(titulo(i.produto))}<div class="note" style="margin:0">${esc(i.cod)}</div></td><td class="n">${fmtN(i.ant.kg / 1000, 3)}</td><td class="n">${i.ent.kg ? "+" + fmtN(i.ent.kg / 1000, 3) : "–"}</td><td class="n">${i.sai.kg ? "−" + fmtN(i.sai.kg / 1000, 3) : "–"}</td><td class="n"><b>${fmtN(i.t, 3)}</b></td><td class="n">${i.saldo.vol ? fmtN(i.saldo.vol, 0) : "–"}</td>${M.est.valor != null ? `<td class="n">${fmtR(i.saldo.rs)}</td>` : ""}</tr>`;
+  $("#v-estoque").innerHTML = `
+    <h2>Estoque — posição de ${fmtD(M.est.ate)}</h2>
+    <p class="sub">Fonte: ${esc(M.est.fonte)}, período de ${fmtD(M.est.de)} a ${fmtD(M.est.ate)}, emitido em ${fmtD(M.est.emitido)}. Quantidades em toneladas.${M.est.defas.length ? ` <b>Sem demonstrativo deste mês:</b> ${esc(M.est.defas.join(", "))} (usado o mês mais recente disponível).` : ""}</p>
+    <div class="grid g-kpi">
+      ${kpi("ok", "Estoque total", fmtN(M.est.totalT, 0) + " t", M.est.valor != null ? fmtR(M.est.valor) + " (valor fiscal)" : "todos os armazéns")}
+      ${kpi("ok", "Entradas no período", "+" + fmtN(M.est.entT, 0) + " t", M.est.defas.length ? "armazéns com demonstrativo do mês" : "todos os armazéns")}
+      ${kpi("ok", "Saídas no período", "−" + fmtN(M.est.saiT, 0) + " t", M.est.defas.length ? "armazéns com demonstrativo do mês" : "todos os armazéns")}
+      ${M.armazens.map(a => kpi("ok", a.code, fmtN(a.saldoT, 0) + " t", `${a.itens.filter(i => i.t > 0.0005).length} produto(s)${M.est.valor != null ? " · " + fmtR(a.valor) : a.ocup != null ? " · ocupação " + fmtN(a.ocup, 2) + "%" : ""}`)).join("")}
+    </div>
+    ${M.est.hist.length > 1 ? `<h2>Evolução do saldo por armazém</h2><div class="card"><div class="chartbox"><canvas id="chEst" aria-label="Saldo por armazém em cada relatório"></canvas></div></div>` : ""}
+    ${armazensResumo().filter(r => r.qs).length ? `<h2>Quadras dos armazéns</h2><p class="sub">Conforme a planilha de ocupação dos armazéns (linha de data mais recente de cada armazém).</p><div class="grid g-2">${armazensResumo().filter(r => r.qs).map(r => `<div class="card"><h3>${esc(r.nome)}</h3><p class="note" style="margin:0 0 6px">Planilha de ${fmtD(toDate(r.qs.oc.data))}${r.c ? ` · <a href="#" data-croqui="${esc(r.c.id)}">croqui com as medidas</a>` : ""}</p><div class="tbl-wrap"><table><thead><tr><th>Quadra</th><th>Produto(s)</th></tr></thead><tbody>${(Object.keys(r.qs.oc.q).length > 14 ? Object.entries(r.qs.por).map(([t, qs]) => [faixaQ(qs), t === "sem produto informado" ? [] : t.split(" / ")]) : Object.entries(r.qs.oc.q).sort((x, y) => +x[0].slice(1) - +y[0].slice(1))).map(([q, ps]) => `<tr><td><b>${esc(q)}</b></td><td>${ps.length ? ps.map(p => `<span class="chip" style="border-left:6px solid ${corProduto(p)}">${esc(p)}</span>`).join(" ") : '<span class="note">sem produto informado</span>'}</td></tr>`).join("")}</tbody></table></div></div>`).join("")}</div>` : ""}
+    ${M.armazens.map(a => `
+      <h2>${esc(a.code)}${a.granel ? " — silos (granel)" : ""}</h2>
+      <p class="sub">C.D.A. ${esc(a.cda)} · saldo de ${fmtT(a.saldoT, 3)} · entradas ${fmtT(a.entT)} · saídas ${fmtT(a.saiT)}${a.cap ? ` · capacidade ${[a.cap.ens ? fmtN(a.cap.ens, 0) + " t ensacados" : "", a.cap.granel ? fmtN(a.cap.granel, 0) + " t granel" : ""].filter(Boolean).join(" + ") || "não informada"}` : ""}${a.ocup != null ? ` · índice de ocupação ${fmtN(a.ocup, 2)}%` : ""}${a.mesRef && a.mesRef !== isoDia(M.est.ate) ? ` · <b>demonstrativo de ${fmtD(toDate(a.mesRef))}</b>` : ""}.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>Produto</th><th class="n">Anterior</th><th class="n">Entrada</th><th class="n">Saída</th><th class="n">Saldo (t)</th><th class="n">Volumes</th>${M.est.valor != null ? '<th class="n">Valor fiscal</th>' : ""}</tr></thead><tbody>
+        ${a.itens.slice().sort((x, y) => y.t - x.t).map(linha).join("")}
+      </tbody></table></div>
+      ${a.granel && M.silos.length ? `<h3 style="margin-top:14px">Distribuição pelos silos</h3><div class="tbl-wrap"><table><thead><tr><th>Silo</th><th class="n">Ocupação</th><th class="n">Quantidade estimada (t)</th><th class="n">Capacidade efetiva (t)</th><th>Critério</th><th>Último expurgo</th></tr></thead><tbody>
+        ${M.silos.map(s => `<tr><td><a href="#" data-go="silo:${esc(s.code)}">${esc(s.code)}</a></td><td class="n">${s.ocup != null ? fmtN(s.ocup * 100, 0) + "%" : "–"}</td><td class="n">${s.t != null ? fmtN(s.t, 0) : "–"}</td><td class="n">${fmtN(s.capEf, 0)}</td><td>${esc(s.tFonte || "—")}</td><td>${s.fito.ultExp ? fmtD(s.fito.ultExp) : s.fito.semExp ? "sem expurgo (DOF)" : "—"}</td></tr>`).join("")}
+      <tr><td colspan="2"><b>Total</b></td><td class="n"><b>${fmtN(M.silos.reduce((t, s) => t + (s.t || 0), 0), 0)}</b></td><td class="n"><b>${fmtN(M.capTot, 0)}</b></td><td colspan="2">Estoque registrado: ${fmtN(a.saldoT, 0)} t</td></tr></tbody></table></div>
+      ${capacidadeHTML()}` : ""}`).join("")}`;
+  if (currentTab === "estoque") drawEstChart();
+}
 function drawEstChart() {
   const cv = $("#chEst"); if (charts.est) { charts.est.destroy(); charts.est = null; }
   if (!cv || typeof Chart === "undefined" || !M || M.est.hist.length < 2) return;
@@ -1994,10 +2073,105 @@ function drawEstChart() {
 }
 
 /* ---------- tratamentos (DOF e DEPQ) ---------- */
+function renderFito() {
+  const F = M.fito;
+  if (!F.dof && !F.depq && !M.trats.length) { $("#v-fito").innerHTML = `<h2>Tratamentos fitossanitários</h2><div class="empty">Nenhum DOF ou DEPQ carregado. Salve os PDFs gerados no SEI nas pastas DOF e DEPQ.</div>`; return; }
+  const det = F.detector;
+  const exp = F.totalConv ? F.totalConv : null;
+  $("#v-fito").innerHTML = `
+    <h2>Expurgos: último e próximo</h2>
+    <p class="sub">Último expurgo pela data das observações do DOF (ou pelo mês informado no DEPQ). Próximo expurgo conforme o DEPQ de ${mesLabel(F.mesDepq)}.</p>
+    <div class="tbl-wrap"><table><thead><tr><th>Produto / local</th><th>Último expurgo</th><th>Próximo previsto</th><th>Situação</th></tr></thead><tbody>
+      ${F.alvos.map(a => `<tr><td><b>${esc(a.alvo)}</b>${a.silos && a.silos.length ? `<div class="note" style="margin:0">silos ${a.silos.join(", ")}</div>` : ""}</td><td>${a.ult ? `${fmtD(a.ult)} <span class="note">(há ${daysBetween(a.ult, NOW)} dias)</span>` : esc(a.ultTxt || "—")}</td><td>${esc(a.prox ? mesLabel(a.prox) : (a.proxTxt || "—"))}</td><td>${badge(a.sev, a.st)}</td></tr>`).join("") || vazioTxt(4, "Sem informação de expurgo nos documentos carregados.")}
+    </tbody></table></div>
+    ${det ? `<div class="al ${det.nao || /aquisi|n[ãa]o possui/i.test(det.obs) ? "crit" : "info"}" style="margin-top:10px"><div>${det.nao || /aquisi|n[ãa]o possui/i.test(det.obs) ? "⛔" : "ℹ️"}</div><div><div class="t">Detector de gases (DEPQ, item 32): marcado "${det.sim ? "Sim" : "Não"}"${det.obs ? " — " + esc(det.obs) : ""}</div></div><div class="r">A reentrada após expurgo com fosfina exige medição de PH3 abaixo de ${fmtN(F.ph3, 2)} ppm com detector de fosfina (${esc(F.ph3Fonte)}).</div></div>` : ""}
+    <h2>Aplicações do mês — DOF ${mesLabel(F.mesDof)}</h2>
+    <div class="tbl-wrap"><table><thead><tr><th>Forma</th><th>Produto</th><th>Quantidade</th><th>Tratado</th><th>Dose</th><th>Período informado</th><th>Carência</th><th>Conferência</th></tr></thead><tbody>
+      ${F.aplic.map(a => `<tr><td>${esc(a.forma)}<div class="note" style="margin:0">${esc(a.secao)}</div></td><td><b>${esc(a.nome)}</b></td><td>${esc(a.quant)}</td><td>${esc(a.alvo || "—")}</td><td>${esc(a.dose)}</td><td>${fmtD(a.ini)} a ${fmtD(a.fim)}</td>
+        <td>${a.carAte ? (NOW < a.carAte ? badge("warn", "até " + fmtD(a.carAte)) : "encerrada em " + fmtD(a.carAte)) : a.info && a.info.gas ? "após a liberação, conforme bula" : "—"}</td>
+        <td>${a.avisos.map(x => `<div>⚠️ ${esc(x)}</div>`).join("") || (a.info ? `<span class="note">${esc(a.info.fonte)}</span>` : "—")}</td></tr>`).join("") || vazioTxt(8, "Nenhuma aplicação informada no DOF.")}
+    </tbody></table></div>
+    <p class="note">O DOF informa o período do mês, não o dia de cada aplicação. Por segurança, a carência é contada do fim do período. Para controlar reentrada e carência pela data real, registre a aplicação na aba Tratamentos da planilha de cadastros.</p>
+    ${exp ? `<h2>Estoque convencional expurgado no mês</h2><div class="card"><div class="bar" style="height:16px"><i style="width:${exp.atual ? (exp.exp / exp.atual * 100).toFixed(1) : 0}%;background:var(--brand-2)"></i></div><p class="sub" style="margin:8px 0 0">${fmtT(exp.exp / 1000)} expurgadas de ${fmtT(exp.atual / 1000)} (${exp.atual ? fmtN(exp.exp / exp.atual * 100, 0) : 0}%). Não expurgado: ${fmtT(exp.nexp / 1000)}.</p></div>
+    <div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>Produto (DOF)</th><th class="n">Saldo anterior (t)</th><th class="n">Saldo atual (t)</th><th class="n">Expurgado (t)</th><th class="n">Não expurgado (t)</th></tr></thead><tbody>
+      ${F.estoqueConv.map(e => `<tr><td>${esc(e.produto)}</td><td class="n">${fmtN(e.ant / 1000, 3)}</td><td class="n">${fmtN(e.atual / 1000, 3)}</td><td class="n">${e.exp ? "<b>" + fmtN(e.exp / 1000, 3) + "</b>" : "–"}</td><td class="n">${fmtN(e.nexp / 1000, 3)}</td></tr>`).join("")}
+    </tbody></table></div>` : ""}
+    ${F.pragas.length ? `<h2>Pragas informadas no DOF (granel)</h2><div class="card">${F.pragas.map(p => `<span class="chip">${esc(p)}</span>`).join(" ")}</div>` : ""}
+    <h2>Estoque de inseticidas</h2>
+    <div class="tbl-wrap"><table><thead><tr><th>Produto</th><th>Forma</th><th class="n">Saldo anterior</th><th class="n">Consumo</th><th class="n">Saldo</th><th>Validade</th><th>Situação</th><th>Contrato</th></tr></thead><tbody>
+      ${F.inset.map(i => `<tr><td><b>${esc(i.nome)}</b></td><td>${i.forma}</td><td class="n">${fmtN(i.ant)} ${i.un}</td><td class="n">${fmtN(i.cons)} ${i.un}</td><td class="n"><b>${fmtN(i.saldo)} ${i.un}</b></td><td>${i.validade ? mesLabel(i.validade) : "—"}</td><td>${badge(i.sev, i.st)}</td><td>${esc(i.contrato || "—")}</td></tr>`).join("") || vazioTxt(8, "Sem movimentação de inseticidas no DOF.")}
+    </tbody></table></div>
+    ${F.obs.length ? `<h2>Observações do DOF</h2><div class="card"><ul class="obs">${F.obs.map(o => `<li><span class="note">${esc(o.secao)}</span> ${esc(o.texto)}</li>`).join("")}</ul></div>` : ""}
+    ${F.operacoes.length ? `<h2>Operações informadas no DEPQ ${mesLabel(F.mesDepq)}</h2><div class="tbl-wrap"><table><thead><tr><th>Operação</th><th>Quantidades</th></tr></thead><tbody>${F.operacoes.map(o => `<tr><td>${esc(o.desc)}</td><td>${esc(o.quant || "—")}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    ${M.trats.length ? `<h2>Tratamentos registrados na planilha (datas exatas)</h2><div class="tbl-wrap"><table><thead><tr><th>Data/hora</th><th>Tipo</th><th>Local/Lote</th><th>Produto</th><th>Reentrada</th><th>Fim da carência</th><th>Situação</th><th>Verificações</th></tr></thead><tbody>
+      ${M.trats.map(t => `<tr><td>${fmtDH(t.start)}</td><td>${esc(t.tipo)}</td><td>${esc(t.local)} ${esc(t.lote)}</td><td>${esc(t.pkey)}</td><td>${esc(t.reentTxt)}</td><td>${fmtD(t.fimCar)}</td><td>${badge(t.sev, t.sev === "ok" ? "Liberado" : t.sev === "crit" ? "Interditado" : "Em carência")}</td><td>${t.issues.map(([s, m]) => `<div>${SEV_ICON[s]} ${esc(m)}</div>`).join("") || "—"}</td></tr>`).join("")}
+    </tbody></table></div>` : ""}
+    <details class="secao"><summary>Referência de bulas usada nas conferências</summary>
+    <div class="tbl-wrap"><table><thead><tr><th>Produto</th><th class="n">Carência em grãos (d)</th><th class="n">Carência em superfícies (d)</th><th>Dose</th><th>Exposição mínima</th><th>Liberação da área</th><th>Fonte</th></tr></thead><tbody>
+      ${FITO_PADRAO.filter(f => f.nome !== "Fosfeto de alumínio").map(f => `<tr><td><b>${esc(f.nome)}</b>${f.reg ? `<div class="note" style="margin:0">${esc(f.reg)}</div>` : ""}</td><td class="n">${f.carGraos ?? "–"}</td><td class="n">${f.carSup ?? "–"}</td><td>${f.doseGraos ? f.doseGraos.join(" a ") + " mL/t de grãos" : f.doseGm3 ? fmtN(f.doseGm3, 0) + " g/m³ de fosfeto" : "–"}</td><td>${f.expoSacaria ? `${f.expoSacaria} h em sacaria; ${f.expoGranel} h em silos e graneleiros (acima de 25 °C)` : "–"}</td><td>${f.gas ? `PH3 abaixo de ${fmtN(f.ph3, 2)} ppm medido com detector${f.aeracaoDias ? `; aeração mínima de ${f.aeracaoDias.join(" a ")} dias` : ""}` : f.reent ? `${f.reent} h` : "após secagem da calda"}</td><td>${esc(f.fonte)}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="note">Confira sempre a bula da embalagem em uso e o receituário agronômico. Protecphos 56: o quadro de dosagem da bula indica 96 h de exposição, mas o item "Tempo de exposição" exige no mínimo 120 h em sacaria e 240 h em silos e graneleiros acima de 25 °C (entre 15 e 25 °C, prolongar 20%; abaixo de 15 °C, não fumigar). O painel usa o valor mais restritivo.</p></details>`;
+}
 
 /* ---------- qualidade ---------- */
+function renderQualidade() {
+  if (!M.certs.length) { $("#v-qualidade").innerHTML = `<h2>Qualidade</h2><div class="empty">Nenhum certificado de classificação carregado. Salve os PDFs dos laudos na pasta Classificacao_Graos.</div>`; return; }
+  const p = v => v == null ? "–" : fmtN(v, 2) + "%";
+  const cel = (c, k) => { const v = c[k]; if (v == null) return `<td class="n">–</td>`; if (!c.enq) return `<td class="n">${p(v)}</td>`; const lim = IN60[Math.min(c.enq.nivel, 2)][k], uso = v / lim; return `<td class="n" style="${uso > 1 ? "color:var(--crit);font-weight:700" : uso >= 0.85 ? "color:var(--warn);font-weight:700" : ""}" title="Limite do ${IN60[Math.min(c.enq.nivel, 2)].t}: ${fmtN(lim, 2)}%">${p(v)}</td>`; };
+  $("#v-qualidade").innerHTML = `
+    <h2>Certificados de classificação</h2>
+    <p class="sub">Resultados lidos dos laudos. Para milho, o painel refaz o enquadramento em tipo pela Tabela 1 da IN MAPA 60/2011 e compara com o tipo declarado.</p>
+    <div class="tbl-wrap"><table><thead><tr><th>Lote / laudo</th><th>Produto</th><th class="n">Peso (t)</th><th class="n">Umidade</th><th class="n">Mat. estr. e imp.</th><th class="n">Quebrados</th><th class="n">Carunchados</th><th class="n">Ardidos</th><th class="n">Total avariados</th><th>Tipo no laudo</th><th>Tipo pelos resultados</th></tr></thead><tbody>
+      ${M.certs.map(c => `<tr><td><b>Lote ${esc(c.lote || "?")}</b><div class="note" style="margin:0">laudo ${esc(c.laudo || "?")} · ${fmtD(c.d)}${c.arm ? " · " + esc(c.arm) : ""}</div></td><td>${esc(titulo(c.produto || ""))}<div class="note" style="margin:0">${esc(titulo([c.grupo, c.classe].filter(Boolean).join(" · ")))} · safra ${esc(c.safra || "?")}</div></td><td class="n">${c.pesoKg ? fmtN(c.pesoKg / 1000, 0) : "–"}</td>
+        <td class="n" style="${c.umidade > M.C.umidMax ? "color:var(--crit);font-weight:700" : ""}">${p(c.umidade)}</td>${cel(c, "mei")}${cel(c, "quebrados")}${cel(c, "carunchados")}${cel(c, "ardidos")}${cel(c, "avariados")}
+        <td>${esc(c.tipo || "—")}</td><td>${c.enq ? badge(c.enq.nivel === 0 ? "ok" : c.enq.nivel <= 2 ? "info" : "crit", c.enq.tipo) : "—"}</td></tr>
+        ${c.avisos.length || c.fornecedor ? `<tr><td colspan="11" style="background:var(--surface-2);font-size:13px">${c.fornecedor ? `<span class="note">Fornecedor: ${esc(titulo(c.fornecedor))}.</span> ` : ""}Avariados: fermentados ${p(c.fermentados)}, ardidos ${p(c.ardidos)}, chochos e imaturos ${p(c.chochos)}, germinados ${p(c.germinados)}, gessados ${p(c.gessados)}, mofados ${p(c.mofados)}.${c.avisos.map(a => `<div>${SEV_ICON[a[0]]} ${esc(a[1].charAt(0).toUpperCase() + a[1].slice(1))}.</div>`).join("")}</td></tr>` : ""}`).join("")}
+    </tbody></table></div>
+    <p class="note">Laranja = valor a partir de 85% do limite do tipo; vermelho = acima do limite. O laudo retrata o produto na data da classificação; a qualidade atual depende da conservação.</p>
+    <h2>Limites da IN MAPA 60/2011 — milho (Tabela 1)</h2>
+    <div class="tbl-wrap"><table><thead><tr><th>Enquadramento</th><th class="n">Ardidos</th><th class="n">Total de avariados</th><th class="n">Quebrados</th><th class="n">Mat. estranhas e impurezas</th><th class="n">Carunchados</th></tr></thead><tbody>
+      ${IN60.map(L => `<tr><td><b>${L.t}</b></td><td class="n">${fmtN(L.ardidos, 2)}%</td><td class="n">${fmtN(L.avariados, 2)}%</td><td class="n">${fmtN(L.quebrados, 2)}%</td><td class="n">${fmtN(L.mei, 2)}%</td><td class="n">${fmtN(L.carunchados, 2)}%</td></tr>`).join("")}
+      <tr><td><b>Fora de Tipo</b></td><td class="n">5,00%</td><td class="n">20,00%</td><td class="n">acima de 5,00%</td><td class="n">acima de 2,00%</td><td class="n">8,00%</td></tr>
+    </tbody></table></div>
+    <p class="note">Umidade recomendada para comercialização: até 14,0% (art. 11). Milho com insetos vivos não pode ser comercializado sem expurgo ou outro controle eficaz (art. 5º, § 3º, I, c).</p>`;
+}
 
 /* ---------- fotos e MIP ---------- */
+let fotoFiltro = {tipo: "", sub: "", n: 48};
+function fotosFiltradas() { return FOTOS.filter(f => (!fotoFiltro.tipo || f.tipo === fotoFiltro.tipo) && (!fotoFiltro.sub || f.sub === fotoFiltro.sub)).sort((a, b) => b.data - a.data); }
+function renderFotos() {
+  const el = $("#v-fotos"); if (!el) return;
+  if (!FOTOS.length) { el.innerHTML = `<h2>Fotos e MIP</h2><div class="empty">Nenhuma foto encontrada. Com a pasta da UA vinculada, o painel lê as fotos das pastas Foto_UA (produtos e instalações), MIP_UA_Fotos (iscas e armadilhas) e Pragas_Fotos (uma subpasta por tipo de praga).${FOTOS_HEIC ? ` Há ${FOTOS_HEIC} foto(s) em HEIC, formato que o navegador não exibe: exporte como JPG.` : ""}</div>`; return; }
+  const r = fotoResumo(), lista = fotosFiltradas();
+  const subs = [...new Set(FOTOS.filter(f => !fotoFiltro.tipo || f.tipo === fotoFiltro.tipo).map(f => f.sub).filter(Boolean))].sort();
+  const porLocal = {};
+  FOTOS.filter(f => f.tipo === "praga" || f.tipo === "isca").forEach(f => { const l = fotoLocal(f) || "sem posição"; const o = porLocal[l] || (porLocal[l] = {praga: 0, isca: 0}); o[f.tipo]++; });
+  el.innerHTML = `
+    <h2>Fotos e MIP</h2>
+    <p class="sub">${FOTOS.length} foto(s) lidas da pasta. O tipo vem da pasta em que a foto está; a data e a coordenada vêm do arquivo (EXIF) ou do carimbo escrito na foto.${fotoProg.ativo ? ` <b>Lendo data e coordenadas: ${fotoProg.feitas} de ${fotoProg.total}…</b>` : ""}</p>
+    <div class="grid g-kpi">
+      ${Object.entries(FOTO_TIPOS).filter(([k]) => r.porTipo[k]).map(([k, t]) => kpi("ok", t.nome, r.porTipo[k], k === "praga" ? `${r.pragas30} nos últimos 30 dias` : "foto(s)")).join("")}
+      ${kpi(r.semPos ? "warn" : "ok", "Fotos sem coordenada", r.semPos, r.semPos ? "posicione pelo mapa" : "todas localizadas")}
+    </div>
+    ${Object.keys(r.subs).length ? `<h2>Registros de pragas por tipo</h2><div class="tbl-wrap"><table><thead><tr><th>Praga (subpasta)</th><th class="n">Fotos</th><th class="n">Últimos 30 dias</th><th>Último registro</th></tr></thead><tbody>
+      ${Object.entries(r.subs).sort((a, b) => b[1].n30 - a[1].n30 || b[1].n - a[1].n).map(([k, s]) => `<tr><td><b>${esc(k)}</b></td><td class="n">${s.n}</td><td class="n">${s.n30 || "–"}</td><td>${fmtD(s.ult)}</td></tr>`).join("")}
+    </tbody></table></div>` : ""}
+    ${Object.keys(porLocal).length ? `<h2>Pragas e iscas por local</h2><div class="tbl-wrap"><table><thead><tr><th>Local (pela coordenada)</th><th class="n">Fotos de pragas</th><th class="n">Fotos de iscas</th></tr></thead><tbody>
+      ${Object.entries(porLocal).sort((a, b) => b[1].praga - a[1].praga).map(([k, o]) => `<tr><td>${esc(k)}</td><td class="n">${o.praga || "–"}</td><td class="n">${o.isca || "–"}</td></tr>`).join("")}
+    </tbody></table></div><p class="note">O local é estimado pela coordenada da foto sobre o croqui. Dentro de galpões o GPS do celular erra 10 m ou mais: confira no mapa e corrija a posição quando preciso.</p>` : ""}
+    <h2>Galeria</h2>
+    <div class="toolbar">
+      <label>Tipo <select id="fgTipo"><option value="">Todos</option>${Object.entries(FOTO_TIPOS).filter(([k]) => r.porTipo[k]).map(([k, t]) => `<option value="${k}"${fotoFiltro.tipo === k ? " selected" : ""}>${t.nome}</option>`).join("")}</select></label>
+      ${subs.length ? `<label>Subpasta <select id="fgSub"><option value="">Todas</option>${subs.map(s => `<option${fotoFiltro.sub === s ? " selected" : ""}>${esc(s)}</option>`).join("")}</select></label>` : ""}
+      <span class="sub" style="margin:0">${lista.length} foto(s)</span>
+    </div>
+    <div class="galeria">${lista.slice(0, fotoFiltro.n).map(f => `<button class="thumb" data-foto="${esc(f.key)}" title="${esc(f.name)}"><img loading="lazy" decoding="async" src="${esc(fotoUrl(f))}" alt="${esc(FOTO_TIPOS[f.tipo].curto + (f.sub ? ": " + f.sub : ""))}">
+      <span class="tg" style="background:${FOTO_TIPOS[f.tipo].cor}">${esc(FOTO_TIPOS[f.tipo].curto)}</span><span class="cap">${fmtD(f.data)}${f.sub ? " · " + esc(f.sub) : ""}</span></button>`).join("")}</div>
+    ${lista.length > fotoFiltro.n ? `<div style="text-align:center;margin-top:10px"><button class="btn" id="fgMais">Mostrar mais ${Math.min(48, lista.length - fotoFiltro.n)}</button></div>` : ""}`;
+  $("#fgTipo").onchange = e => { fotoFiltro = {tipo: e.target.value, sub: "", n: 48}; renderFotos(); };
+  if ($("#fgSub")) $("#fgSub").onchange = e => { fotoFiltro.sub = e.target.value; fotoFiltro.n = 48; renderFotos(); };
+  if ($("#fgMais")) $("#fgMais").onclick = () => { fotoFiltro.n += 48; renderFotos(); };
+}
 let _fotoTimer = null;
 function fotosAtualizadas() { clearTimeout(_fotoTimer); _fotoTimer = setTimeout(() => { if (!M) return; renderFotos(); renderGeral(); mapaFotos(); }, 150); }
 
@@ -2021,8 +2195,57 @@ function desenharFoto() {
 function fecharFoto() { $("#lightbox").classList.remove("on"); $("#lbImg").removeAttribute("src"); }
 
 /* ---------- pessoal e documentos ---------- */
+function renderPessoal() {
+  const cv = v => `<td>${v.real ? fmtD(v.real) : "—"}</td><td>${v.val ? fmtD(v.val) : "—"}</td><td>${badge(v.sev, v.st)}</td>`;
+  const lin = (lbl, arr) => `<div><b>${lbl}:</b> ${arr.length ? esc(arr.join(", ")) : '<span style="color:var(--crit)">ninguém com capacitação válida</span>'}</div>`;
+  const funcs = [...new Set(M.treins.map(t => t.func))];
+  $("#v-pessoal").innerHTML = `
+    <h2>Equipe de tratamento fitossanitário${M.fito.mesDepq ? " — DEPQ " + mesLabel(M.fito.mesDepq) : ""}</h2>
+    ${M.equipe.length ? `<p class="sub">Validade calculada a partir da data de realização: NR-33 a cada ${M.C.nr33Meses} meses (item 33.6.2 e Anexo III), NR-35 a cada ${M.C.nr35Meses} meses (item 35.4.2.2), ASO a cada ${M.C.asoMeses} meses (ajuste conforme o PCMSO).</p>
+    <div class="tbl-wrap"><table><thead><tr><th rowspan="2">Empregado</th><th colspan="3" style="text-align:center">NR-33 · espaço confinado</th><th colspan="3" style="text-align:center">NR-35 · trabalho em altura</th><th colspan="3" style="text-align:center">ASO</th><th rowspan="2" class="n" style="white-space:normal;min-width:90px">Meses com expurgo no ano</th></tr>
+      <tr><th>Realizado</th><th>Vence</th><th>Situação</th><th>Realizado</th><th>Vence</th><th>Situação</th><th>Realizado</th><th>Vence</th><th>Situação</th></tr></thead><tbody>
+      ${M.equipe.map(e => `<tr><td style="min-width:190px"><b>${esc(e.nome)}</b><div class="note" style="margin:0">${esc(e.funcao || "")}${e.matricula ? " · matr. " + esc(e.matricula) : ""}</div></td>${cv(e.nr33v)}${cv(e.nr35v)}${cv(e.asov)}<td class="n">${e.mesesExp ?? "–"}</td></tr>`).join("")}
+    </tbody></table></div>` : `<div class="empty">Nenhum DEPQ carregado. Salve o PDF do DEPQ na pasta DEPQ para acompanhar ASO, NR-33, NR-35 e EPIs da equipe.</div>`}
+    <h2>Quem está apto hoje</h2>
+    <div class="card" style="display:flex;flex-direction:column;gap:6px">
+      ${lin("NR-33 e NR-35 válidas (entrada em silo com trabalho em altura)", M.aptos.ambos)}
+      ${lin("NR-33 válida (espaço confinado)", M.aptos.nr33)}
+      ${lin("NR-35 válida (trabalho em altura)", M.aptos.nr35)}
+      <div class="note">A entrada em espaço confinado também exige Permissão de Entrada e Trabalho, vigia, ASO com aptidão para a atividade e as demais medidas da NR-33.</div>
+    </div>
+    ${M.epis.length ? `<h2>EPIs informados no DEPQ</h2><div class="tbl-wrap"><table><thead><tr><th>EPI</th><th>CA</th><th>Validade do CA</th><th>Situação</th></tr></thead><tbody>
+      ${M.epis.slice().sort((a, b) => (a.dias ?? 9e9) - (b.dias ?? 9e9)).map(e => `<tr><td>${esc(e.nome)}</td><td>${esc(e.ca)}</td><td>${fmtD(e.val)}</td><td>${badge(e.sev, e.st)}</td></tr>`).join("")}
+    </tbody></table></div>` : ""}
+    <h2>Documentos, licenças e laudos</h2>
+    <div class="tbl-wrap"><table><thead><tr><th>Documento</th><th>Categoria</th><th>Órgão</th><th>Número</th><th>Validade</th><th>Situação</th><th>Responsável</th><th>Obs.</th></tr></thead><tbody>
+      ${M.docs.map(d => `<tr><td><b>${esc(d.doc)}</b></td><td>${esc(d.cat)}</td><td>${esc(d.org)}</td><td>${esc(d.numero)}</td><td>${fmtD(d.val)}</td><td>${badge(d.sev, d.st)}</td><td>${esc(d.resp)}</td><td>${esc(d.obs)}</td></tr>`).join("") || vazioTxt(8, "Nenhum documento cadastrado. Use a aba Documentos da planilha de cadastros (AVCB, licença ambiental, ARTs, laudos, contratos).")}
+    </tbody></table></div>
+    ${M.treins.length ? `<h2>Outros treinamentos (planilha)</h2>
+    <div class="toolbar"><label>Funcionário <select id="fFunc"><option value="">Todos</option>${funcs.map(f => `<option>${esc(f)}</option>`).join("")}</select></label></div><div class="tbl-wrap" id="trTbl"></div>` : ""}`;
+  if (M.treins.length) {
+    const draw = () => { const f = $("#fFunc").value; $("#trTbl").innerHTML = `<table><thead><tr><th>Funcionário</th><th>Função</th><th>Treinamento</th><th>Realização</th><th>Validade</th><th>Situação</th><th>Obs.</th></tr></thead><tbody>
+      ${M.treins.filter(t => !f || t.func === f).map(t => `<tr><td><b>${esc(t.func)}</b></td><td>${esc(t.funcao)}</td><td>${esc(t.tr)}</td><td>${fmtD(t.real)}</td><td>${fmtD(t.val)}</td><td>${badge(t.sev, t.st)}</td><td>${esc(t.obs)}</td></tr>`).join("")}</tbody></table>`; };
+    $("#fFunc").onchange = draw; draw();
+  }
+}
 
 /* ---------- manutenção e pendências ---------- */
+function renderManut() {
+  const ab = M.pends.filter(p => p.aberta), by = r => ab.filter(p => norm(p.risco) === r).length;
+  $("#v-manut").innerHTML = `
+    <h2>Plano de manutenção preventiva</h2>
+    <p class="sub">Próxima data = última execução + periodicidade. Dados da aba Manutenção da planilha de cadastros.</p>
+    <div class="tbl-wrap"><table><thead><tr><th>Equipamento</th><th>Local</th><th>Serviço</th><th class="n">Periodicidade (d)</th><th>Última</th><th>Próxima</th><th>Situação</th><th>Responsável</th></tr></thead><tbody>
+      ${M.mans.map(m => `<tr><td><b>${esc(m.eq)}</b></td><td>${esc(m.local)}</td><td>${esc(m.serv)}</td><td class="n">${m.per ?? ""}</td><td>${fmtD(m.ult)}</td><td>${fmtD(m.prox)}</td><td>${badge(m.sev, m.st)}</td><td>${esc(m.resp)}</td></tr>`).join("") || vazioTxt(8, "Nenhum item cadastrado na planilha de cadastros.")}
+    </tbody></table></div>
+    <h2>Pendências e não conformidades</h2>
+    <p class="sub">${ab.length} aberta(s): ${by("alto")} de risco alto, ${by("medio")} médio, ${by("baixo")} baixo · ${ab.filter(p => p.atraso > 0).length} com prazo vencido.</p>
+    <div class="toolbar"><label><input type="checkbox" id="fConc"> Mostrar concluídas e canceladas</label></div>
+    <div class="tbl-wrap" id="pTbl"></div>`;
+  const draw = () => { const all = $("#fConc").checked; $("#pTbl").innerHTML = `<table><thead><tr><th>ID</th><th>Setor</th><th>Descrição</th><th>Risco</th><th>Ação corretiva</th><th>Responsável</th><th>Prazo</th><th>Status</th></tr></thead><tbody>
+    ${M.pends.filter(p => all || p.aberta).map(p => `<tr><td>${esc(p.id)}</td><td>${esc(p.setor)}</td><td><b>${esc(p.desc)}</b><div class="note" style="margin:2px 0 0">Aberta em ${fmtD(p.ab)}</div></td><td>${badge(/alto/i.test(p.risco) ? "crit" : /m[eé]dio/i.test(p.risco) ? "warn" : "info", p.risco)}</td><td>${esc(p.acao)}</td><td>${esc(p.resp)}</td><td>${fmtD(p.prazo)}${p.atraso > 0 ? `<div style="color:var(--crit);font-size:12px">vencido há ${p.atraso} d</div>` : ""}</td><td>${p.aberta ? esc(p.status) : badge("ok", p.status)}</td></tr>`).join("") || vazioTxt(8, "Nenhuma pendência registrada na planilha de cadastros.")}</tbody></table>`; };
+  $("#fConc").onchange = draw; draw();
+}
 
 /* ---------- mural (TV) ---------- */
 function renderMural() {
@@ -2868,7 +3091,7 @@ function resumoDe(tab) {
     const T0 = Object.values(M.thermo)[0];
     if (T0) R.push(`Última leitura de termometria: ${T0.repD[T0.lastDk] ? fmtDH(T0.lastD) + " (" + T0.repD[T0.lastDk].file + ")" : fmtD(T0.lastD)}.`);
     M.silos.forEach(s => { const T = s.T; R.push(`${s.code}: ${s.status.txt.toLowerCase()}${T && T.nRaw ? ` · máx. ${fmtTp(T.maxRaw)} °C · méd. ${fmtN(T.avgRaw)} °C` : ""}${s.ocup != null ? ` · ocupação ≈ ${fmtN(s.ocup * 100, 0)}%` : ""}${T && T.semLeitura.length ? ` · cabo(s) ${T.semLeitura.join(", ")} sem leitura` : ""}.`); });
-    if (M.silos[0] && M.silos[0].capI) R.push(`Capacidade efetiva por silo ≈ ${fmtT(M.silos[0].capEf, 0)} (${fmtT(M.silos[0].cap, 0)} nominais menos o espaço do cone de grãos no topo); total ≈ ${fmtT(M.capTot, 0)}; estimado pela ocupação ≈ ${fmtT(M.silos.reduce((t, s) => t + (s.t || 0), 0), 0)}${M.armGranel ? `; controle de estoque ${fmtT(M.armGranel.saldoT, 0)}` : ""}.`);
+    if (M.silos[0] && M.silos[0].capI) R.push(`Capacidade efetiva por silo ≈ ${fmtT(M.silos[0].capEf, 0)} (${fmtT(M.silos[0].cap, 0)} nominais menos o espaço do cone de grãos no topo); total ≈ ${fmtT(M.capTot, 0)}; estimado pela ocupação ≈ ${fmtT(M.silos.reduce((t, s) => t + (s.t || 0), 0), 0)}${M.armGranel ? `; SAAGRA ${fmtT(M.armGranel.saldoT, 0)}` : ""}.`);
     R.push(`Limites usados: atenção a partir de ${C.tAtt} °C e crítico a partir de ${C.tCrit} °C (Norma CONAB 30.101, Cap. III-VI, 4.1 c).`);
   } else if (tab === "confiab") {
     const Ts = Object.values(M.thermo), off = Ts.reduce((a, T) => a + T.semLeitura.length, 0), tot = Ts.reduce((a, T) => a + T.cabos.length, 0);
@@ -2918,28 +3141,19 @@ function conteudoDe(tab) {
   if (tab === "silos") {
     const linhas = M.silos.map(s => `<tr><td><b>${esc(s.code)}</b></td><td>${badge(s.status.sev, s.status.txt)}</td><td class="n">${s.ocup != null ? "≈ " + fmtN(s.ocup * 100, 0) + "%" : "–"}</td><td>${esc(s.prod || "—")}</td><td class="n">${s.T && s.T.nRaw ? fmtTp(s.T.maxRaw) : "–"}</td><td class="n">${s.T && s.T.nRaw ? fmtN(s.T.avgRaw) : "–"}</td><td>${s.T && s.T.semLeitura.length ? s.T.semLeitura.join(", ") : "—"}</td><td>${s.fito.ultExp ? fmtD(s.fito.ultExp) : "—"}</td></tr>`).join("");
     const silos = M.silos.filter(s => s.T).map(s => `<div class="rel-bloco"><h3>${esc(s.code)} — ${esc(s.status.txt)}</h3>${heatHTML(s.T, s.T.lastDk)}${s.T.notes.filter(n => n.sev !== "ok").length ? `<ul class="obs" style="margin-top:8px">${s.T.notes.map(n => `<li>${SEV_ICON[n.sev] || ""} <b>${esc(n.title)}</b><br><span class="note">${esc(n.rec)}</span></li>`).join("")}</ul>` : ""}</div>`).join("");
-    return `<h2>Situação dos silos</h2><div class="tbl-wrap"><table><thead><tr><th>Silo</th><th>Situação</th><th class="n">Ocupação</th><th>Produto</th><th class="n">Máx. (°C)</th><th class="n">Méd. (°C)</th><th>Cabos sem leitura</th><th>Último expurgo</th></tr></thead><tbody>${linhas}</tbody></table></div><h2>Mapa de temperaturas por silo</h2>${heatExplHTML()}${silos}`;
+    return `<h2>Situação dos silos</h2><div class="tbl-wrap"><table><thead><tr><th>Silo</th><th>Situação</th><th class="n">Ocupação</th><th>Produto</th><th class="n">Máx. (°C)</th><th class="n">Méd. (°C)</th><th>Cabos sem leitura</th><th>Último expurgo</th></tr></thead><tbody>${linhas}</tbody></table></div><h2>Mapa de temperaturas por silo</h2>${silos}`;
   }
   const v = $("#v-" + tab); if (!v) return "";
   const cl = v.cloneNode(true);
-  /* gráficos viram imagem (antes de qualquer remoção, para manter a correspondência) */
+  cl.querySelectorAll("details").forEach(d => d.setAttribute("open", ""));
+  /* gráficos viram imagem; controles de tela saem do relatório */
   const orig = [...v.querySelectorAll("canvas")], cop = [...cl.querySelectorAll("canvas")];
   cop.forEach((c, i) => { try { const img = document.createElement("img"); img.src = orig[i].toDataURL("image/png"); img.style.cssText = "width:100%;max-width:640px;display:block"; c.replaceWith(img); } catch (e) { c.remove(); } });
-  /* detalhes que na tela abrem na janela lateral entram completos no relatório */
-  const extra = document.createElement("div");
-  extra.innerHTML = Object.values(DETS).filter(d => d.aba === tab && d.rel).map(d => `<section class="rel-det"><h2>${esc(d.titulo)}</h2>${d.sub ? `<p class="sub">${d.sub}</p>` : ""}${typeof d.html === "function" ? d.html() : d.html}</section>`).join("");
-  const limpar = el => {
-    el.querySelectorAll("details").forEach(d => d.setAttribute("open", ""));
-    el.querySelectorAll(".so-tela,.ld-bloco,.lk,.tdc,.chev").forEach(e => e.remove());
-    el.querySelectorAll("select,input,button.btn,.toolbar label,#fgMais").forEach(e => e.remove());
-    el.querySelectorAll(".toolbar").forEach(t => { if (!t.textContent.trim()) t.remove(); });
-    el.querySelectorAll("button").forEach(b => { const d = document.createElement("div"); d.className = b.className; d.innerHTML = b.innerHTML; b.replaceWith(d); });
-    el.querySelectorAll("a[data-go],a[data-silo],a[data-croqui]").forEach(a => a.replaceWith(document.createTextNode(a.textContent)));
-    el.querySelectorAll("[data-det]").forEach(x => { x.removeAttribute("data-det"); x.removeAttribute("tabindex"); });
-    el.querySelectorAll(".card-h").forEach(h => { if (!h.textContent.trim()) h.remove(); });
-  };
-  limpar(cl); limpar(extra);
-  return cl.innerHTML + extra.innerHTML;
+  cl.querySelectorAll("select,input,button.btn,.toolbar label,#fgMais").forEach(e => e.remove());
+  cl.querySelectorAll(".toolbar").forEach(t => { if (!t.textContent.trim()) t.remove(); });
+  cl.querySelectorAll("button").forEach(b => { const d = document.createElement("div"); d.className = b.className; d.innerHTML = b.innerHTML; b.replaceWith(d); });
+  cl.querySelectorAll("a[data-go]").forEach(a => a.replaceWith(document.createTextNode(a.textContent)));
+  return cl.innerHTML;
 }
 function relatorio(tab) {
   if (!M) { toast("Carregue os dados primeiro."); return; }
@@ -3339,84 +3553,17 @@ document.addEventListener("visibilitychange", () => { if (DIR && document.visibi
   } catch (e) { /* sem suporte */ }
 })();
 
-/* ============================================================ detalhes sob demanda: janela lateral (gaveta)
-   Cada aba mostra só o essencial; tabelas longas e explicações ficam registradas aqui e abrem ao clicar.
-   Os detalhes marcados com rel = true entram completos no relatório da aba. */
-const DETS = {};
-function detLimpar(aba) { for (const k in DETS) if (DETS[k].aba === aba) delete DETS[k]; }
-function detReg(aba, key, titulo, html, o = {}) {
-  DETS[key] = {aba, titulo, html, sub: o.sub || "", rel: o.rel !== false, largo: !!o.largo, aoAbrir: o.aoAbrir || null};
-  return key;
-}
-let GAV_FOCO = null;
-function abrirGaveta(titulo, html, o = {}) {
-  let g = $("#gaveta");
-  if (!g) { g = document.createElement("div"); g.id = "gaveta"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-labelledby", "gvTit"); document.body.appendChild(g); }
-  if (!g.classList.contains("on")) GAV_FOCO = document.activeElement;
-  g.className = "on" + (o.largo ? " largo" : "");
-  g.innerHTML = `<div class="gv-fundo" data-gv-fechar></div>
-    <aside class="gv-painel"><header class="gv-cab"><div class="gv-tt"><h2 id="gvTit">${esc(titulo)}</h2>${o.sub ? `<div class="gv-sub">${o.sub}</div>` : ""}</div>
-      <button class="btn sm gv-x" data-gv-fechar aria-label="Fechar detalhes" title="Fechar (Esc)">✕</button></header>
-      <div class="gv-corpo view">${html}</div></aside>`;
-  document.body.classList.add("comgaveta");
-  const x = g.querySelector(".gv-x"); if (x) x.focus({preventScroll: true});
-  if (o.aoAbrir) { try { o.aoAbrir(g.querySelector(".gv-corpo")); } catch (e) { console.warn(e); } }
-}
-function abrirDet(key) { const d = DETS[key]; if (!d) return; abrirGaveta(d.titulo, typeof d.html === "function" ? d.html() : d.html, d); }
-function fecharGaveta() {
-  const g = $("#gaveta"); if (!g || !g.classList.contains("on")) return false;
-  g.className = ""; g.innerHTML = ""; document.body.classList.remove("comgaveta");
-  if (GAV_FOCO && document.contains(GAV_FOCO)) { try { GAV_FOCO.focus({preventScroll: true}); } catch (e) { /* sem foco */ } }
-  GAV_FOCO = null; return true;
-}
-document.addEventListener("click", e => {
-  if (e.target.closest("[data-gv-fechar]")) { e.preventDefault(); fecharGaveta(); return; }
-  const d = e.target.closest("[data-det]");
-  if (d && DETS[d.dataset.det]) { e.preventDefault(); e.stopPropagation(); abrirDet(d.dataset.det); return; }
-  /* navegar a partir da gaveta fecha a gaveta */
-  if (e.target.closest("#gaveta [data-go], #gaveta [data-silo], #gaveta [data-croqui], #gaveta [data-foto], #gaveta [data-rel]")) setTimeout(fecharGaveta, 0);
-}, true);
-document.addEventListener("keydown", e => {
-  const g = $("#gaveta"), aberta = g && g.classList.contains("on");
-  if (aberta && e.key === "Escape" && !document.body.classList.contains("comdoc") && !$("#lightbox").classList.contains("on")) { e.preventDefault(); e.stopImmediatePropagation(); fecharGaveta(); return; }
-  if (aberta && e.key === "Tab") {
-    const f = [...g.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent !== null);
-    if (f.length) { const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
-  }
-  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("tr[data-det]")) { e.preventDefault(); abrirDet(e.target.dataset.det); }
-}, true);
-
-/* peças de interface reaproveitadas pelas abas */
-const fmtDM = d => d ? d.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"}) : "–";
-const mesRefLbl = s => s ? mesLabel({y: +String(s).slice(0, 4), m: +String(s).slice(5, 7)}) : "–";
-const slug = s => norm(String(s)).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const lk = (key, txt) => `<button class="lk" data-det="${key}">${txt}</button>`;
-const cardH = (titulo, extra = "") => `<div class="card-h"><h3>${titulo}</h3>${extra}</div>`;
-const stat = (lbl, val, sub) => `<div class="stat"><span>${lbl}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ""}</div>`;
-const kpiD = (cls, lbl, val, det, key) => `<button class="card kpi ${cls}" data-det="${key}"><div class="lbl">${lbl}</div><div class="val">${val}</div><div class="det">${det}</div></button>`;
-const ldItem = (key, titulo, n, sub, sev) => `<button class="ld" data-det="${key}"><span class="ld-tx"><span class="ld-t">${titulo}</span>${sub ? `<span class="ld-s">${sub}</span>` : ""}</span>${n != null && n !== "" ? `<span class="ld-n${sev ? " " + sev : ""}">${n}</span>` : ""}<span class="chev" aria-hidden="true"></span></button>`;
-const ldLista = (titulo, itens) => { const it = itens.filter(Boolean); return it.length ? `<div class="ld-bloco">${titulo ? `<h2>${titulo}</h2>` : ""}<div class="lista-det">${it.join("")}</div></div>` : ""; };
-const trDet = key => ` data-det="${key}" tabindex="0"`;
-const tdChev = `<td class="tdc" aria-hidden="true"><span class="chev"></span></td>`;
-
-/* ---------- gráficos: cada aba registra os seus ao montar a tela ---------- */
+/* ---------- gráficos complementares de cada aba (exceto Mapa) ---------- */
 const GRAF = {};
-function grafCard(aba, id, titulo, sub, alto, cfg, extra = "") {
-  (GRAF[aba] || (GRAF[aba] = [])).push({id, cfg});
-  return `<div class="card graf">${cardH(titulo, extra)}${sub ? `<p class="note" style="margin:-6px 0 10px">${sub}</p>` : ""}<div class="chartbox" style="height:${alto || 240}px"><canvas id="${id}" aria-label="${esc(titulo)}"></canvas></div></div>`;
-}
-function desenharGraficos(aba) {
-  (GRAF[aba] || []).forEach(g => {
-    if (charts[g.id]) { try { charts[g.id].destroy(); } catch (e) { /* já destruído */ } delete charts[g.id]; }
-    const cv = document.getElementById(g.id); if (!cv || typeof Chart === "undefined") return;
-    try { charts[g.id] = new Chart(cv, g.cfg(chartColors())); } catch (e) { console.warn("gráfico", g.id, e); }
-  });
+const ABA_DE = {renderGeral: "geral", renderSilos: "silos", renderConfiab: "confiab", renderEstoque: "estoque", renderFito: "fito", renderQualidade: "qualidade", renderFotos: "fotos", renderPessoal: "pessoal", renderManut: "manut"};
+function gCard(id, titulo, sub, alto) {
+  return `<div class="card"><h3>${titulo}</h3>${sub ? `<p class="note" style="margin:0 0 8px">${sub}</p>` : ""}<div class="chartbox"${alto ? ` style="height:${alto}px"` : ""}><canvas id="${id}" aria-label="${esc(titulo)}"></canvas></div></div>`;
 }
 function gOpts(c, extra = {}) {
   const o = {responsive: true, maintainAspectRatio: false, animation: false,
     plugins: {legend: {labels: {color: c.text, boxWidth: 12}}, tooltip: {}},
-    scales: {x: {ticks: {color: c.text, maxRotation: 0, autoSkipPadding: 10}, grid: {display: false}}, y: {ticks: {color: c.text}, grid: {color: c.grid}, beginAtZero: true}}};
-  if (extra.horiz) { o.indexAxis = "y"; o.scales = {x: {ticks: {color: c.text, maxRotation: 0, autoSkipPadding: 14}, grid: {color: c.grid}, beginAtZero: true}, y: {ticks: {color: c.text}, grid: {display: false}}}; }
+    scales: {x: {ticks: {color: c.text}, grid: {display: false}}, y: {ticks: {color: c.text}, grid: {color: c.grid}, beginAtZero: true}}};
+  if (extra.horiz) { o.indexAxis = "y"; o.scales = {x: {ticks: {color: c.text}, grid: {color: c.grid}, beginAtZero: true}, y: {ticks: {color: c.text}, grid: {display: false}}}; }
   if (extra.stacked) { o.scales.x.stacked = true; o.scales.y.stacked = true; }
   if (extra.semLegenda) o.plugins.legend.display = false;
   if (extra.unid) { const ax = extra.horiz ? "x" : "y"; o.scales[ax].ticks.callback = v => fmtN(v, 0) + extra.unid; o.plugins.tooltip.callbacks = {label: x => `${x.dataset.label ? x.dataset.label + ": " : ""}${fmtN(extra.horiz ? x.parsed.x : x.parsed.y, extra.dec ?? 1)}${extra.unid}`}; }
@@ -3424,651 +3571,135 @@ function gOpts(c, extra = {}) {
   if (extra.inteiro) o.scales[extra.horiz ? "x" : "y"].ticks.precision = 0;
   return o;
 }
-const PALETA_G = c => [c.s1, c.s2, c.s3, "#8e5bd0", "#c2185b", "#00897b", "#795548", "#546e7a"];
+const corSev = (c, sev) => sev === "crit" ? c.crit : sev === "warn" ? c.warn : c.s3;
 const mesCurto = d => d.toLocaleDateString("pt-BR", {month: "short", year: "2-digit"}).replace(".", "");
 
-/* ============================================================ telas das abas (v3: essencial na tela, detalhes sob demanda) */
-
-/* silo cujo relatório mais recente veio sem nenhum valor (campos em branco no PDF) */
-function siloVazioNoUltimo(n) {
-  if (n == null || !DATA || !DATA.term || !DATA.term.length) return null;
-  const ult = DATA.term.filter(r => r.date).sort((a, b) => a.date.localeCompare(b.date)).pop();
-  if (!ult) return null;
-  const us = (ult.unidades || []).filter(u => unidSiloG(u) === n);
-  return us.length && !ult.readings.some(x => us.includes(x.u)) ? new Date(ult.date) : null;
-}
-
-const vazioCard = (titulo, texto) => `<div class="card vazio-card"><b>${titulo}</b><p>${texto}</p></div>`;
-
-/* ---------- armazéns: lista única usada na visão geral e no estoque ---------- */
-function armLinhas() {
-  const out = [], g = M.armGranel;
-  if (g) {
-    const capD = g.cap ? (g.cap.granel || 0) + (g.cap.ens || 0) : 0;
-    out.push({nome: g.code, tipo: "silos · granel", a: g, cap: capD || M.capTot || null, capFonte: capD ? "Demonstrativo de Estoque" : "geometria dos silos", qs: null, c: null, granel: true});
+/* cada aba: onde inserir, o HTML e a configuração de cada gráfico */
+const GRAF_DEF = {
+  geral() {
+    const out = [], arms = M.armazens.map(a => {
+      const cap = a.cap && ((a.cap.ens || 0) + (a.cap.granel || 0)) || (a.granel && M.capTot) || null;
+      return {nome: a.code, t: a.saldoT, cap};
+    }).filter(a => a.cap);
+    if (arms.length) out.push({id: "gOcupArm", html: gCard("gOcupArm", "Ocupação da capacidade por armazém", "Estoque registrado ÷ capacidade do armazém (Demonstrativo de Estoque). Silos: capacidade cadastrada.", 220),
+      cfg: c => ({type: "bar", data: {labels: arms.map(a => a.nome), datasets: [{label: "Ocupação", data: arms.map(a => +(a.t / a.cap * 100).toFixed(1)), backgroundColor: arms.map(a => a.t / a.cap > 0.95 ? c.crit : a.t / a.cap > 0.85 ? c.warn : c.s1), borderRadius: 4}]},
+        options: gOpts(c, {horiz: true, unid: "%", max: 100, semLegenda: true})})});
+    const ss = M.silos.filter(s => s.T && s.T.series.length);
+    if (ss.length) out.push({id: "gTempSilos", html: gCard("gTempSilos", "Temperatura na última leitura de cada silo", `Linhas: atenção ${M.C.tAtt} °C e crítico ${M.C.tCrit} °C.`, 220),
+      cfg: c => { const ult = ss.map(s => s.T.series[s.T.series.length - 1]); return {type: "bar", data: {labels: ss.map(s => s.code.replace("Silo ", "S")), datasets: [
+        {label: "Máxima", data: ult.map(u => +u.max.toFixed(1)), backgroundColor: ult.map(u => u.max >= M.C.tCrit ? c.crit : u.max >= M.C.tAtt ? c.warn : c.s3), borderRadius: 4},
+        {label: "Média", data: ult.map(u => +u.avg.toFixed(1)), backgroundColor: c.s1, borderRadius: 4},
+        {type: "line", label: "Crítico", data: ss.map(() => M.C.tCrit), borderColor: c.crit, borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5},
+        {type: "line", label: "Atenção", data: ss.map(() => M.C.tAtt), borderColor: c.warn, borderDash: [2, 4], pointRadius: 0, borderWidth: 1.5}]},
+        options: gOpts(c, {unid: " °C"})}; }});
+    return {antes: "#v-geral h2:nth-of-type(4)", ancora: () => [...$$("#v-geral h2")].find(h => /Pontos de aten/.test(h.textContent)), lista: out};
+  },
+  silos() {
+    const ss = M.silos.filter(s => s.T && s.T.series.length), out = [];
+    if (ss.length) {
+      const dias = [...new Set(ss.flatMap(s => s.T.series.slice(-5).map(x => startOfDay(x.d).getTime())))].sort((a, b) => a - b).slice(-5);
+      out.push({id: "gSilosEvol", html: gCard("gSilosEvol", "Temperatura máxima de todos os silos", "Últimas 5 datas de leitura. Falta de ponto = silo sem leitura naquele relatório.", 260),
+        cfg: c => { const pal = [c.s1, c.s2, c.s3, "#8e5bd0", "#c2185b", "#00897b", "#795548", "#546e7a"];
+          return {type: "line", data: {labels: dias.map(d => new Date(d).toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"})), datasets: ss.map((s, i) => ({label: s.code, data: dias.map(d => { const p = s.T.series.find(x => startOfDay(x.d).getTime() === d); return p ? +p.max.toFixed(1) : null; }), borderColor: pal[i % pal.length], backgroundColor: pal[i % pal.length], borderWidth: 2, pointRadius: 3, spanGaps: false, tension: .2}))},
+            options: {...gOpts(c, {unid: " °C"}), scales: {x: {ticks: {color: c.text}, grid: {display: false}}, y: {ticks: {color: c.text, callback: v => v + " °C"}, grid: {color: c.grid}, suggestedMin: 15, suggestedMax: M.C.tCrit + 3}}}}; }});
+    }
+    return {fim: "#v-silos", lista: out, titulo: "Comparação entre silos"};
+  },
+  confiab() {
+    const rel = M.termRel.slice(0, 10).reverse(), out = [];
+    if (rel.length > 1) {
+      const ref = Math.max(...rel.map(r => r.n));
+      out.push({id: "gLeitRel", html: gCard("gLeitRel", "Leituras gravadas por relatório", "Número de sensores com valor em cada relatório. Barra em vermelho = menos de 80% do melhor relatório do período.", 230),
+        cfg: c => ({type: "bar", data: {labels: rel.map(r => r.d.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"})), datasets: [{label: "Leituras", data: rel.map(r => r.n), backgroundColor: rel.map(r => r.n < ref * 0.8 ? c.crit : c.s1), borderRadius: 4}]},
+          options: gOpts(c, {semLegenda: true, inteiro: true})})});
+    }
+    return {depoisDe: "#v-confiab .g-kpi", lista: out};
+  },
+  estoque() {
+    const out = [], ag = {};
+    M.armazens.forEach(a => a.itens.forEach(i => { if (i.t > 0.0005) { const k = titulo(i.produto).replace(/\s+–\s+Safra.*$/i, ""); ag[k] = (ag[k] || 0) + i.t; } }));
+    const top = Object.entries(ag).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    if (top.length) out.push({id: "gProdutos", html: gCard("gProdutos", "Produtos em estoque", "Soma de todos os armazéns, em toneladas (10 maiores).", Math.max(180, top.length * 30)),
+      cfg: c => ({type: "bar", data: {labels: top.map(t => t[0]), datasets: [{label: "Saldo", data: top.map(t => +t[1].toFixed(1)), backgroundColor: c.s1, borderRadius: 4}]}, options: gOpts(c, {horiz: true, unid: " t", semLegenda: true})})});
+    const arms = M.armazens.filter(a => a.entT || a.saiT);
+    if (arms.length) out.push({id: "gMovArm", html: gCard("gMovArm", "Entradas e saídas no mês", "Por armazém, em toneladas.", 220),
+      cfg: c => ({type: "bar", data: {labels: arms.map(a => a.code), datasets: [{label: "Entradas", data: arms.map(a => +a.entT.toFixed(1)), backgroundColor: c.s3, borderRadius: 4}, {label: "Saídas", data: arms.map(a => +a.saiT.toFixed(1)), backgroundColor: c.s2, borderRadius: 4}]}, options: gOpts(c, {unid: " t"})})});
+    return {depoisDe: "#v-estoque .g-kpi", lista: out};
+  },
+  fito() {
+    const F = M.fito, out = [], ins = (F.inset || []).filter(i => i.cons > 0);
+    if (ins.length) out.push({id: "gCobert", html: gCard("gCobert", "Cobertura do estoque de inseticidas", "Saldo ÷ consumo do último mês = quantos meses o saldo dura no ritmo atual.", Math.max(160, ins.length * 34)),
+      cfg: c => ({type: "bar", data: {labels: ins.map(i => i.nome), datasets: [{label: "Meses", data: ins.map(i => +(i.saldo / i.cons).toFixed(1)), backgroundColor: ins.map(i => i.saldo / i.cons < 2 ? c.crit : i.saldo / i.cons < 4 ? c.warn : c.s3), borderRadius: 4}]}, options: gOpts(c, {horiz: true, unid: " meses", semLegenda: true})})});
+    if (F.totalConv && F.totalConv.atual) out.push({id: "gExpConv", html: gCard("gExpConv", "Estoque convencional expurgado no mês", "Por produto do DOF, em toneladas.", Math.max(160, F.estoqueConv.length * 30)),
+      cfg: c => ({type: "bar", data: {labels: F.estoqueConv.map(e => e.produto), datasets: [{label: "Expurgado", data: F.estoqueConv.map(e => +(e.exp / 1000).toFixed(1)), backgroundColor: c.s3}, {label: "Não expurgado", data: F.estoqueConv.map(e => +(e.nexp / 1000).toFixed(1)), backgroundColor: c.grid}]}, options: gOpts(c, {horiz: true, stacked: true, unid: " t"})})});
+    return {inicio: "#v-fito", lista: out};
+  },
+  qualidade() {
+    const cs = M.certs.slice(-8), out = [];
+    if (cs.length) {
+      const par = [["umidade", "Umidade"], ["avariados", "Total avariados"], ["ardidos", "Ardidos"], ["quebrados", "Quebrados"], ["mei", "Mat. estr. e imp."], ["carunchados", "Carunchados"]].filter(([k]) => cs.some(x => x[k] != null));
+      out.push({id: "gQual", html: gCard("gQual", "Resultados dos laudos", "Em % por lote (últimos 8 laudos).", 260),
+        cfg: c => { const pal = [c.s1, c.s2, c.s3, "#8e5bd0", "#c2185b", "#00897b", "#795548", "#546e7a"];
+          return {type: "bar", data: {labels: par.map(p => p[1]), datasets: cs.map((x, i) => ({label: "Lote " + (x.lote || "?"), data: par.map(([k]) => x[k]), backgroundColor: pal[i % pal.length], borderRadius: 3}))}, options: gOpts(c, {unid: "%", dec: 2})}; }});
+    }
+    return {depoisDe: "#v-qualidade .tbl-wrap", lista: out};
+  },
+  fotos() {
+    const out = [], hoje = new Date(), meses = [];
+    for (let k = 5; k >= 0; k--) meses.push(new Date(hoje.getFullYear(), hoje.getMonth() - k, 1));
+    const mk = d => d.getFullYear() * 12 + d.getMonth();
+    const conta = tipo => meses.map(m => FOTOS.filter(f => f.tipo === tipo && f.data && mk(f.data) === mk(m)).length);
+    if (FOTOS.some(f => f.tipo === "praga" || f.tipo === "isca")) out.push({id: "gPragasMes", html: gCard("gPragasMes", "Registros de pragas e iscas por mês", "Fotos por mês da data da foto (últimos 6 meses).", 220),
+      cfg: c => ({type: "bar", data: {labels: meses.map(mesCurto), datasets: [{label: "Pragas", data: conta("praga"), backgroundColor: c.crit, borderRadius: 4}, {label: "Iscas", data: conta("isca"), backgroundColor: c.warn, borderRadius: 4}]}, options: gOpts(c, {inteiro: true})})});
+    return {depoisDe: "#v-fotos .g-kpi", lista: out};
+  },
+  pessoal() { return {lista: []}; },
+  manut() {
+    const out = [], ab = M.pends.filter(p => p.aberta);
+    if (ab.length) {
+      const rs = [["alto", "Alto"], ["medio", "Médio"], ["baixo", "Baixo"]], q = (r, atr) => ab.filter(p => norm(p.risco) === r && (atr ? p.atraso > 0 : !(p.atraso > 0))).length;
+      out.push({id: "gPend", html: gCard("gPend", "Pendências abertas por risco", "Separadas entre prazo vencido e dentro do prazo.", 200),
+        cfg: c => ({type: "bar", data: {labels: rs.map(r => r[1]), datasets: [{label: "Prazo vencido", data: rs.map(([r]) => q(r, true)), backgroundColor: c.crit}, {label: "No prazo", data: rs.map(([r]) => q(r, false)), backgroundColor: c.s1}]}, options: gOpts(c, {horiz: true, stacked: true, inteiro: true})})});
+    }
+    if (M.mans.length) {
+      const st = [["ok", "Em dia"], ["warn", "Vence em breve"], ["crit", "Atrasada"]];
+      out.push({id: "gManut", html: gCard("gManut", "Manutenções preventivas por situação", "Itens do plano de manutenção.", 200),
+        cfg: c => ({type: "bar", data: {labels: st.map(s => s[1]), datasets: [{label: "Itens", data: st.map(([s]) => M.mans.filter(m => (m.sev === s) || (s === "ok" && !["warn", "crit"].includes(m.sev))).length), backgroundColor: [c.s3, c.warn, c.crit], borderRadius: 4}]}, options: gOpts(c, {semLegenda: true, inteiro: true})})});
+    }
+    return {inicio: "#v-manut", lista: out};
   }
-  armazensResumo().forEach(r => {
-    if (g && norm(r.nome) === norm(g.code)) return;
-    const cap = r.a && r.a.cap ? ((r.a.cap.ens || 0) + (r.a.cap.granel || 0)) || null : null;
-    const gr = (r.c && /granel/i.test(r.c.tipo || "")) || (r.a && r.a.cap && r.a.cap.granel > 0 && !r.a.cap.ens);
-    out.push({nome: r.nome, tipo: gr ? "granel" : "convencional", a: r.a, cap, capFonte: cap ? "Demonstrativo de Estoque" : null, qs: r.qs, c: r.c, granel: false});
-  });
-  return out.map(x => ({...x, key: "arm-" + slug(x.nome), t: x.a ? x.a.saldoT : null, pct: x.a && x.cap ? x.a.saldoT / x.cap : null, nProd: x.a ? x.a.itens.filter(i => i.t > 0.0005).length : 0}));
-}
-const corOcup = p => p > 0.95 ? "var(--crit)" : p > 0.85 ? "var(--warn)" : "var(--brand-2)";
-const armRow = x => `<button class="arm-row" data-det="${x.key}">
-    <span class="arm-nm"><b>${esc(x.nome)}</b><small>${esc(x.tipo)}${x.a ? ` · ${x.nProd} produto(s)` : ""}${x.qs ? ` · ${x.qs.n} quadra(s)` : ""}</small></span>
-    <span class="arm-oc">${x.pct != null ? `<span class="bar"><i style="width:${Math.max(0.5, Math.min(100, x.pct * 100)).toFixed(1)}%;background:${corOcup(x.pct)}"></i></span>` : ""}
-      <small>${x.t != null ? `<b>${fmtN(x.t, 0)} t</b>${x.cap ? ` de ${fmtN(x.cap, 0)} t · ${fmtN(x.pct * 100, 0)}% ocupado` : ""}` : "sem estoque registrado"}</small></span>
-    <span class="chev" aria-hidden="true"></span></button>`;
-function quadrasTabela(qs) {
-  const linhas = Object.keys(qs.oc.q).length > 14 ? Object.entries(qs.por).map(([t, l]) => [faixaQ(l), t === "sem produto informado" ? [] : t.split(" / ")]) : Object.entries(qs.oc.q).sort((x, y) => +x[0].slice(1) - +y[0].slice(1));
-  return `<div class="tbl-wrap"><table><thead><tr><th>Quadra</th><th>Produto(s)</th></tr></thead><tbody>${linhas.map(([q, ps]) => `<tr><td><b>${esc(q)}</b></td><td>${ps.length ? ps.map(p => `<span class="chip" style="border-left:6px solid ${corProduto(p)}">${esc(p)}</span>`).join(" ") : '<span class="note">sem produto informado</span>'}</td></tr>`).join("")}</tbody></table></div>`;
-}
-function armDetHTML(x) {
-  const a = x.a;
-  const linha = i => `<tr><td>${esc(titulo(i.produto))}<div class="note" style="margin:0">${esc(i.cod)}</div></td><td class="n">${fmtN(i.ant.kg / 1000, 3)}</td><td class="n">${i.ent.kg ? "+" + fmtN(i.ent.kg / 1000, 3) : "–"}</td><td class="n">${i.sai.kg ? "−" + fmtN(i.sai.kg / 1000, 3) : "–"}</td><td class="n"><b>${fmtN(i.t, 3)}</b></td><td class="n">${i.saldo.vol ? fmtN(i.saldo.vol, 0) : "–"}</td>${M.est.valor != null ? `<td class="n">${fmtR(i.saldo.rs)}</td>` : ""}</tr>`;
-  let h = `<div class="card"><div class="stats">
-    ${stat("Estoque", x.t != null ? fmtN(x.t, 1) + " t" : "–", a ? `entradas ${fmtN(a.entT, 1)} t · saídas ${fmtN(a.saiT, 1)} t` : "")}
-    ${stat("Capacidade", x.cap ? fmtN(x.cap, 0) + " t" : "não informada", x.capFonte || "")}
-    ${stat("Estoque ÷ capacidade", x.pct != null ? fmtN(x.pct * 100, 1) + "%" : "–", a && a.ocup != null ? `índice de ocupação no demonstrativo: ${fmtN(a.ocup, 2)}%` : "")}
-    ${a ? stat("C.D.A.", esc(a.cda || "–"), a.mesRef ? "demonstrativo de " + mesRefLbl(a.mesRef) : "posição de " + fmtD(M.est.ate)) : ""}</div></div>`;
-  if (a) h += `<h2>Produtos</h2><div class="tbl-wrap"><table><thead><tr><th>Produto</th><th class="n">Anterior (t)</th><th class="n">Entrada</th><th class="n">Saída</th><th class="n">Saldo (t)</th><th class="n">Volumes</th>${M.est.valor != null ? '<th class="n">Valor fiscal</th>' : ""}</tr></thead><tbody>${a.itens.slice().sort((p, q) => q.t - p.t).map(linha).join("") || vazioTxt(6, "Sem produtos no período.")}</tbody></table></div>`;
-  if (x.qs) h += `<h2>Quadras</h2><p class="sub">Planilha de ocupação de ${fmtD(toDate(x.qs.oc.data))}${x.c ? ` · <a href="#" data-croqui="${esc(x.c.id)}">abrir croqui com as medidas</a>` : ""}</p>${quadrasTabela(x.qs)}`;
-  if (x.granel && M.silos.length) h += `<h2>Distribuição pelos silos</h2><div class="tbl-wrap"><table><thead><tr><th>Silo</th><th class="n">Ocupação</th><th class="n">Quantidade estimada (t)</th><th class="n">Capacidade efetiva (t)</th><th>Último expurgo</th></tr></thead><tbody>
-      ${M.silos.map(s => `<tr><td><a href="#" data-silo="${esc(s.code)}">${esc(s.code)}</a></td><td class="n">${s.ocup != null ? fmtN(s.ocup * 100, 0) + "%" : "–"}</td><td class="n">${s.t != null ? fmtN(s.t, 0) : "–"}</td><td class="n">${fmtN(s.capEf, 0)}</td><td>${s.fito.ultExp ? fmtD(s.fito.ultExp) : s.fito.semExp ? "sem expurgo (DOF)" : "—"}</td></tr>`).join("")}
-      <tr><td colspan="2"><b>Total</b></td><td class="n"><b>${fmtN(M.silos.reduce((t, s) => t + (s.t || 0), 0), 0)}</b></td><td class="n"><b>${fmtN(M.capTot, 0)}</b></td><td>Estoque registrado: ${a ? fmtN(a.saldoT, 0) + " t" : "–"}</td></tr></tbody></table></div>
-      ${M.ocLin.length ? "" : `<p class="note">A ocupação de cada silo vem da planilha de ocupação, que ainda não está na pasta.</p>`}${capacidadeHTML()}`;
-  return h;
-}
-function regArmazens(aba, linhas) {
-  linhas.forEach(x => detReg(aba, x.key, x.nome, armDetHTML(x), {largo: true, sub: x.t != null ? `${fmtN(x.t, 0)} t em estoque${x.cap ? ` · ${fmtN(x.pct * 100, 0)}% da capacidade` : ""}` : "sem estoque registrado"}));
-}
+};
 
-/* ---------- visão geral ---------- */
-function gTempSilos() {
-  const ss = M.silos.filter(s => s.T && s.T.series.length);
-  if (!ss.length) return `<section class="card">${cardH("Silos")}<div class="empty">Sem leituras de termometria. Salve os relatórios na pasta da UA.</div></section>`;
-  const ult = ss.map(s => s.T.series[s.T.series.length - 1]);
-  const vaz = M.silos.filter(s => siloVazioNoUltimo(siloNum(s.code)));
-  const rod = vaz.length ? `<div class="aviso-l crit">${vaz.map(s => esc(s.code)).join(", ")}: sem nenhum valor no relatório mais recente. O gráfico mostra a última leitura com dados.</div>` : "";
-  return grafCard("geral", "gTempSilos", "Silos: temperatura na última leitura", "Máxima (cor pela situação) e média. Clique em um silo para abrir.", 230, c => ({type: "bar", data: {labels: ss.map(s => s.code.replace("Silo ", "S")), datasets: [
-      {label: "Máxima", data: ult.map(u => +u.max.toFixed(1)), backgroundColor: ult.map(u => u.max >= M.C.tCrit ? c.crit : u.max >= M.C.tAtt ? c.warn : c.s3), borderRadius: 4},
-      {label: "Média", data: ult.map(u => +u.avg.toFixed(1)), backgroundColor: c.s1, borderRadius: 4},
-      {type: "line", label: `Crítico ${M.C.tCrit} °C`, data: ss.map(() => M.C.tCrit), borderColor: c.crit, borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5},
-      {type: "line", label: `Atenção ${M.C.tAtt} °C`, data: ss.map(() => M.C.tAtt), borderColor: c.warn, borderDash: [2, 4], pointRadius: 0, borderWidth: 1.5}]},
-    options: {...gOpts(c, {unid: " °C"}), onClick: (ev, els) => { if (els.length) { selSilo = ss[els[0].index].code; selLeit = null; renderSilos(); showTab("silos"); window.scrollTo({top: 0}); } }, onHover: (ev, els) => { if (ev.native && ev.native.target) ev.native.target.style.cursor = els.length ? "pointer" : "default"; }}}),
-    `<button class="lk" data-go="silos">Abrir silos</button>`) .replace(/<\/div><\/div>$/, `</div>${rod}</div>`);
+function inserirGraficos(aba) {
+  GRAF[aba] = [];
+  const def = GRAF_DEF[aba]; if (!def || !M) return;
+  let d; try { d = def(); } catch (e) { console.warn("gráficos", aba, e); return; }
+  if (!d.lista.length) return;
+  GRAF[aba] = d.lista;
+  const bloco = `<div class="graf-bloco">${d.titulo ? `<h2>${d.titulo}</h2>` : ""}<div class="grid g-2">${d.lista.map(g => g.html).join("")}</div></div>`;
+  const v = document.getElementById("v-" + aba); if (!v) return;
+  const anc = d.ancora ? d.ancora() : d.depoisDe ? v.querySelector(d.depoisDe.replace("#v-" + aba + " ", "")) : null;
+  if (d.ancora && anc) anc.insertAdjacentHTML("beforebegin", bloco);
+  else if (anc) anc.insertAdjacentHTML("afterend", bloco);
+  else if (d.inicio) { const h = v.querySelector("h2"); if (h) h.insertAdjacentHTML("beforebegin", bloco); else v.insertAdjacentHTML("afterbegin", bloco); }
+  else v.insertAdjacentHTML("beforeend", bloco);
 }
-function renderGeral() {
-  detLimpar("geral"); GRAF.geral = [];
-  const S = M.silos, ativos = S.filter(s => s.monit);
-  const tAl = ativos.filter(s => s.T.sev === "crit" || s.T.sev === "warn"), tCrit = tAl.filter(s => s.T.sev === "crit").length;
-  const Ts = Object.values(M.thermo), totC = Ts.reduce((a, T) => a + T.cabos.length, 0), offC = Ts.reduce((a, T) => a + T.semLeitura.length, 0);
-  const F = M.fito, temFito = !!(F.dof || F.depq || M.trats.length);
-  const expA = F.alvos.filter(a => a.sev === "crit").length, expP = F.alvos.filter(a => a.sev === "warn").length;
-  const insV = F.inset.filter(i => i.sev === "crit").length, insA = F.inset.filter(i => i.sev === "warn").length;
-  const temPes = !!(M.equipe.length || M.treins.length);
-  const pv = M.equipe.reduce((n, e) => n + ["nr33v", "nr35v", "asov"].filter(k => e[k].sev === "crit").length, 0) + M.treins.filter(t => t.sev === "crit").length;
-  const pa = M.equipe.reduce((n, e) => n + ["nr33v", "nr35v", "asov"].filter(k => e[k].sev === "warn").length, 0) + M.treins.filter(t => t.sev === "warn").length;
-  const pAb = M.pends.filter(p => p.aberta), fr = fotoResumo();
-  const al = [...M.alerts, ...fotoAlertas()].sort((a, b) => SEV[b.sev] - SEV[a.sev]);
-  const nC = al.filter(a => a.sev === "crit").length, nW = al.filter(a => a.sev === "warn").length;
-  const fontes = [
-    ["Termometria (PDF diário)", DATA.term.length, DATA.term.length ? "última leitura em " + fmtDH(new Date(Math.max(...DATA.term.map(t => +new Date(t.date))))) + (M.termRel.length ? (M.termRel.some(t => t.check && t.check.prob.length) ? " · conferência com divergência" : M.termRel.every(t => t.check) ? ` · ${M.termRel.reduce((a, t) => a + t.n, 0)} valores conferidos` : "") : "") : null, "confiab"],
-    ["Ocupação dos silos (planilha)", DATA.ocup.length, M.ocLin.length ? "atualizada em " + fmtD(M.ocLin[M.ocLin.length - 1].d) : null, "silos"],
-    ["Controle de Estoque", DATA.estoque.length, M.est.ate ? "posição de " + fmtD(M.est.ate) : null, "estoque"],
-    ["DOF", DATA.dof.length, M.fito.mesDof ? "mês " + mesLabel(M.fito.mesDof) : null, "fito"],
-    ["DEPQ", DATA.depq.length, M.fito.mesDepq ? "mês " + mesLabel(M.fito.mesDepq) : null, "pessoal"],
-    ["Certificados de classificação", DATA.certs.length, DATA.certs.length ? DATA.certs.length + " laudo(s)" : null, "qualidade"],
-    ["Fotos", FOTOS.length, FOTOS.length ? Object.entries(fr.porTipo).map(([k, n]) => `${n} de ${FOTO_TIPOS[k].curto.toLowerCase()}`).join(", ") : null, "fotos"],
-    ["Logo dos croquis (pasta Identidade_Visual)", DATA.logo ? 1 : 0, DATA.logo ? "carregada" : null, "geral"],
-    ["Ocupação dos armazéns (planilha)", (DATA.ocupArm || []).length, Object.keys(M.quadras || {}).length ? Object.entries(M.quadras).map(([k, o]) => `${k} em ${fmtD(toDate(o.data))}`).join(" · ") : null, "estoque"],
-    ["Croqui da UA (mapa_ua.json)", DATA.mapa ? 1 : 0, DATA.mapa ? "planta carregada" : null, "mapa"],
-    ["Cadastros manuais (planilha do painel)", DATA.plan ? 1 : 0, DATA.plan ? (DATA.plan._file || "carregada") : null, "manut"],
-  ];
-  const lidas = fontes.filter(f => f[1]).length, ign = DATA.ignorados || [];
-  detReg("geral", "g-alertas", "Pontos de atenção", alertList(al), {sub: `${nC} crítico(s), ${nW} de atenção e ${al.length - nC - nW} informativo(s). Clique no item para ver a providência.`});
-  detReg("geral", "g-fontes", "Fontes de dados", `<div class="tbl-wrap"><table><thead><tr><th>Fonte</th><th class="n">Arquivos</th><th>Referência</th><th>Situação</th></tr></thead><tbody>
-      ${fontes.map(([n, q, ref, tab]) => `<tr><td><a href="#" data-go="${tab}">${n}</a></td><td class="n">${q}</td><td>${esc(ref || "—")}</td><td>${q ? badge("ok", "Lido") : badge("mut", "Não encontrado")}</td></tr>`).join("")}
-    </tbody></table></div>
-    ${ign.length ? `<h2>Arquivos não reconhecidos <span class="h2n">${ign.length}</span></h2><ul class="obs">${ign.slice(0, 80).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-    ${M.dq.length ? `<h2>Avisos da verificação dos dados <span class="h2n">${M.dq.length}</span></h2><ul class="obs">${M.dq.slice(0, 120).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}`, {sub: `${lidas} de ${fontes.length} tipos de documento encontrados na pasta`});
-  const linhasArm = armLinhas();
-  const kp = [
-    kpi("ok", "Estoque total", M.est.rep ? fmtN(M.est.totalT, 0) + " t" : "–", M.est.rep ? `posição de ${fmtD(M.est.ate)}` : "sem controle de estoque", "estoque"),
-    kpi(ativos.length ? (tCrit ? "crit" : tAl.length ? "warn" : "ok") : "mut", "Silos em alerta térmico", ativos.length ? `${tAl.length} de ${ativos.length}` : "–", ativos.length ? `${tCrit} crítico(s)` : "sem termometria", "silos"),
-    kpi(totC ? (offC ? "warn" : "ok") : "mut", "Cabos sem leitura", totC ? `${offC} de ${totC}` : "–", totC ? "na última leitura de cada silo" : "sem termometria", "confiab"),
-    kpi(temFito ? (expA || insV ? "crit" : expP || insA ? "warn" : "ok") : "mut", "Tratamentos vencidos", temFito ? expA + insV : "–", temFito ? `${expA} expurgo(s) · ${insV} inseticida(s)${expP + insA ? ` · ${expP + insA} a vencer` : ""}` : "sem DOF ou DEPQ na pasta", "fito"),
-    kpi(temPes ? (pv ? "crit" : pa ? "warn" : "ok") : "mut", "Capacitações e ASO vencidos", temPes ? pv : "–", temPes ? `${pa} a vencer em ${M.C.avisoVenc} dias` : "sem DEPQ ou planilha", "pessoal"),
-    M.pends.length ? kpi(pAb.some(p => p.atraso > 0) ? "crit" : pAb.length ? "warn" : "ok", "Pendências abertas", pAb.length, `${pAb.filter(p => p.atraso > 0).length} com prazo vencido`, "manut")
-      : kpi(FOTOS.length ? (fr.pragas30 ? "warn" : "ok") : "mut", "Pragas (30 dias)", FOTOS.length ? fr.pragas30 : "–", FOTOS.length ? `${fr.total} foto(s) na pasta` : "sem fotos na pasta", "fotos"),
-  ];
-  $("#v-geral").innerHTML = `
-    <p class="sub" style="margin-top:0">Situação em <b>${fmtD(NOW)}</b> · ${al.length ? `${nC ? `<b style="color:var(--crit)">${nC} crítico(s)</b> e ` : ""}${nW} ponto(s) de atenção` : "nenhum ponto de atenção"}</p>
-    <div class="grid g-kpi">${kp.join("")}</div>
-    <div class="geral-grid">
-      <section class="card so-tela">${cardH(`Pontos de atenção <span class="h2n">${al.length}</span>`, al.length > 6 ? lk("g-alertas", `Ver todos`) : "")}${alertList(al.slice(0, 6))}</section>
-      ${gTempSilos()}
-    </div>
-    <h2>Armazéns</h2>
-    ${linhasArm.length ? `<div class="card lista-arm">${linhasArm.map(armRow).join("")}</div>` : '<div class="empty">Sem controle de estoque carregado.</div>'}
-    <div class="rodape-dados so-tela">${lk("g-fontes", `Fontes de dados: ${lidas} de ${fontes.length} encontradas`)}${ign.length ? `<span class="note" style="margin:0">${ign.length} arquivo(s) não reconhecido(s)</span>` : ""}${M.dq.length ? `<span class="note" style="margin:0">${M.dq.length} aviso(s) de leitura</span>` : ""}</div>
-    ${typeof dicaPasta === "function" ? dicaPasta() : ""}
-    ${FOTOS_HEIC ? `<p class="note">${FOTOS_HEIC} foto(s) em formato HEIC não foram lidas: o navegador não exibe esse formato. Exporte as fotos como JPG.</p>` : ""}`;
-  if (currentTab === "geral") desenharGraficos("geral");
-}
-
-/* ---------- silos e termometria ---------- */
-function heatExplHTML() {
-  const C = M.C;
-  return `<ul class="obs">
-    <li><b>Disposição.</b> "Corte do silo": cada coluna é um cabo e as linhas vão do topo (em cima) até a base. "Como no relatório": mesma disposição do PDF, cada linha é um cabo e cada coluna um sensor.</li>
-    <li><b>Números.</b> São exatamente os do relatório. O número menor embaixo é a variação desde a leitura anterior.</li>
-    <li><b>Cores.</b> Seguem os limites do painel (${C.tAtt} °C atenção e ${C.tCrit} °C crítico), não as cores do PDF. Contorno vermelho = ponto crítico.</li>
-    <li><b>"–"</b> = sem valor no relatório. <b>Tracejado laranja</b> = leitura implausível (acima de ${C.tMaxPl} °C), fora das médias. <b>Tracejado azul</b> = sensor reprovado na verificação com referência. <b>Pontilhado</b> = leitura fora do padrão dos vizinhos ou possível sensor travado: conferir.</li>
-    <li><b>Ar.</b> Quando a ocupação interfere na termometria (aba Config), sensores acima do nível estimado do grão aparecem como "ar" e ficam fora das médias.</li></ul>`;
-}
-const aerFormHTML = (T, com) => `<div class="form">
-    <label>Temperatura do ar (°C)<input id="aT" type="number" step="0.1" inputmode="decimal"></label>
-    <label>Umidade relativa (%)<input id="aU" type="number" step="1" inputmode="numeric"></label>
-    <label>Média da massa (°C)<input id="aM" type="number" step="0.1" value="${com ? T.avg.toFixed(1) : ""}"></label>
-    <label>Máxima da massa (°C)<input id="aX" type="number" step="0.1" value="${com ? T.max.t.toFixed(1) : ""}"></label>
-    <button class="btn pri" id="aGo">Avaliar</button></div>
-  <div id="aOut"></div>
-  <p class="note">Meça as condições do ar no momento (termo-higrômetro ou estação local). A média e a máxima da massa vêm da última leitura e podem ser ajustadas.</p>`;
-function gSilosEvol() {
-  const ss = M.silos.filter(s => s.T && s.T.series.length); if (!ss.length) return "";
-  const dias = [...new Set(ss.flatMap(s => s.T.series.slice(-5).map(x => startOfDay(x.d).getTime())))].sort((a, b) => a - b).slice(-5);
-  return grafCard("silos", "gSilosEvol", "Comparação entre silos: temperatura máxima", "Últimas 5 datas de leitura. Ponto ausente = silo sem valor naquele relatório.", 260, c => {
-    const pal = PALETA_G(c);
-    return {type: "line", data: {labels: dias.map(d => fmtDM(new Date(d))), datasets: ss.map((s, i) => ({label: s.code, data: dias.map(d => { const p = s.T.series.find(x => startOfDay(x.d).getTime() === d); return p ? +p.max.toFixed(1) : null; }), borderColor: pal[i % pal.length], backgroundColor: pal[i % pal.length], borderWidth: 2, pointRadius: 3, spanGaps: false, tension: .2}))},
-      options: {...gOpts(c, {unid: " °C"}), scales: {x: {ticks: {color: c.text}, grid: {display: false}}, y: {ticks: {color: c.text, callback: v => v + " °C"}, grid: {color: c.grid}, suggestedMin: 15, suggestedMax: M.C.tCrit + 3}}}};
+function desenharGraficos(aba) {
+  (GRAF[aba] || []).forEach(g => {
+    if (charts[g.id]) { try { charts[g.id].destroy(); } catch (e) {} delete charts[g.id]; }
+    const cv = document.getElementById(g.id); if (!cv || typeof Chart === "undefined") return;
+    try { charts[g.id] = new Chart(cv, g.cfg(chartColors())); } catch (e) { console.warn("gráfico", g.id, e); }
   });
 }
-function renderSilos() {
-  detLimpar("silos"); GRAF.silos = [];
-  const silos = M.silos, codes = silos.map(s => s.code);
-  if (!selSilo || !codes.includes(selSilo)) {
-    const w = silos.filter(s => s.monit).sort((a, b) => SEV[b.T.sev] - SEV[a.T.sev]);
-    selSilo = (w[0] || silos.find(s => s.T) || silos[0] || {}).code || null;
-  }
-  const S = M.siloDe[selSilo];
-  if (!S) { $("#v-silos").innerHTML = vazioCard("Nenhum silo identificado", "Salve os relatórios de termometria (PDF) e a planilha de ocupação dos silos na pasta da UA."); return; }
-  const T = S.T, aer = M.aer[selSilo] || [], com = S.monit;
-  if (T && selLeit != null && !T.raw[selLeit] && !(T.suspD[selLeit] || []).length) selLeit = null;
-  const dkSel = T ? (selLeit != null ? selLeit : T.lastDk) : null;
-  const heat = T ? heatHTML(T, dkSel) : '<div class="empty">Sem leituras de termometria para este silo no período.</div>';
-  const vazUlt = siloVazioNoUltimo(siloNum(selSilo));
-  const tMax = s => s.T && s.T.nRaw ? fmtTp(s.monit ? s.T.max.t : s.T.maxRaw) + "°" : "–";
-  const strip = `<div class="silo-strip" role="group" aria-label="Escolher o silo">${silos.map(s => `<button class="sc ${s.status.sev}${s.code === selSilo ? " on" : ""}" data-silo="${esc(s.code)}" aria-pressed="${s.code === selSilo}" title="${esc(s.code)}: ${esc(s.status.txt)}"><span class="sc-n">${esc(s.code.replace("Silo ", "S"))}</span><span class="sc-t">${tMax(s)}</span></button>`).join("")}</div>`;
-  const ficha = `<dl class="kv">
-      <dt>Situação térmica</dt><dd>${badge(S.status.sev, S.status.txt)}</dd>
-      <dt>Ocupação estimada</dt><dd>${S.ocup != null ? "≈ " + fmtN(S.ocup * 100, 0) + "% (planilha de " + fmtD(S.ocupData) + ")" : "não informada"}</dd>
-      <dt>Produto</dt><dd>${esc(S.prod || "—")}</dd>
-      <dt>Quantidade estimada</dt><dd>${S.t != null && !S.vazio ? `≈ ${fmtT(S.t, 0)} <span class="note" style="font-weight:400">(${S.tFonte})</span>` : "—"}</dd>
-      <dt>Capacidade efetiva</dt><dd>≈ ${fmtT(S.capEf, 0)} <span class="note" style="font-weight:400">(${fmtN(S.capI.fator * 100, 0)}% dos ${fmtT(S.cap, 0)} nominais)</span></dd>
-      <dt>Temperatura média</dt><dd>${com ? fmtN(T.avg) + " °C" : "—"}</dd>
-      <dt>Temperatura máxima</dt><dd>${com ? `${fmtTp(T.max.t)} °C (cabo ${T.max.c}, sensor ${T.max.s})` : "—"}</dd>
-      ${T && T.nRaw ? `<dt>Relatório inteiro</dt><dd>máx. ${fmtTp(T.maxRaw)} °C · méd. ${fmtN(T.avgRaw)} °C <span class="note" style="font-weight:400">(${T.nRaw} sensores${T.nFora ? ", " + T.nFora + " no ar" : ""}${T.susp.length ? "; " + T.susp.length + " implausível(is) à parte" : ""})</span></dd>` : ""}
-      <dt>Último expurgo</dt><dd>${S.fito.ultExp ? `${fmtD(S.fito.ultExp)} (há ${S.fito.diasExp} dias)` : S.fito.semExp ? "sem expurgo (DOF)" : "sem registro"}</dd>
-      <dt>Carência</dt><dd>${S.fito.carAte && NOW < S.fito.carAte ? badge("warn", "até " + fmtD(S.fito.carAte)) + ` <span class="note" style="font-weight:400">${esc(S.fito.carTxt)}</span>` : "sem carência ativa"}</dd>
-      <dt>Última aeração</dt><dd>${aer[0] ? `${fmtD(aer[0].d)} · ${esc(aer[0].tipo || "")}${aer[0].h != null ? " · " + fmtN(aer[0].h) + " h" : ""}` : "sem registro"}</dd>
-    </dl>`;
-  detReg("silos", "s-ficha", `${selSilo} — ficha completa`, `<div class="card">${ficha}</div>`, {rel: false});
-  detReg("silos", "s-aer", "Assistente de aeração", aerFormHTML(T, com), {rel: false, sub: `${esc(selSilo)} · critérios da Norma CONAB 30.101 (Cap. III-VI, itens 3 e 4)`, aoAbrir: corpo => { const b = corpo.querySelector("#aGo"); if (b) b.onclick = aeracao; const t = corpo.querySelector("#aT"); if (t) t.focus(); }});
-  if (aer.length) detReg("silos", "s-aer-reg", `Registros de aeração — ${selSilo}`, `<div class="tbl-wrap"><table><thead><tr><th>Data</th><th>Início</th><th>Fim</th><th class="n">Horas</th><th>Tipo</th><th class="n">T ar (°C)</th><th class="n">UR (%)</th><th>Operador</th><th>Obs.</th></tr></thead><tbody>
-      ${aer.map(a => `<tr><td>${fmtD(a.d)}</td><td>${esc(fmtHora(a.ini))}</td><td>${esc(fmtHora(a.fim))}</td><td class="n">${fmtN(a.h)}</td><td>${esc(a.tipo)}</td><td class="n">${fmtN(a.tamb)}</td><td class="n">${fmtN(a.ur, 0)}</td><td>${esc(a.op)}</td><td>${esc(a.obs)}</td></tr>`).join("")}</tbody></table></div>`, {rel: false});
-  detReg("silos", "s-heat-expl", "Como ler o mapa de temperaturas", heatExplHTML(), {rel: false});
-  const linhaLeit = T ? `última leitura ${T.repD[T.lastDk] ? fmtDH(T.lastD) : fmtD(T.lastD)}${T.prevD ? ` · anterior ${fmtD(T.prevD)}` : ""}${T.amb != null ? ` · ambiente ${fmtN(T.amb, 0)} °C` : ""}` : "sem leitura de termometria no período";
-  const tb = T ? `<div class="toolbar"><label>Leitura <select id="selLeit">${T.dates.slice().reverse().map(dk => `<option value="${dk}"${dk === dkSel ? " selected" : ""}>${T.repD[dk] ? fmtDH(T.repD[dk].d) : fmtD(new Date(dk))}${dk === T.lastDk ? " (mais recente)" : ""}</option>`).join("")}</select></label>
-      <button class="btn sm" id="btnHeat" title="Alternar a disposição da tabela">${heatModo === "pdf" ? "Ver em corte do silo" : "Ver como no relatório"}</button>${lk("s-heat-expl", "Como ler")}</div>` : "";
-  $("#v-silos").innerHTML = `
-    ${strip}
-    <div class="silo-cab"><h2>${esc(selSilo)} ${badge(S.status.sev, S.status.txt)}</h2><p class="sub">${S.prod ? esc(S.prod) + " · " : ""}${linhaLeit}</p></div>
-    ${vazUlt ? `<div class="aviso-l crit">No relatório de ${fmtDH(vazUlt)} nenhum cabo deste silo tem valor: os campos vieram em branco no próprio PDF. Verifique a comunicação da central de termometria com este silo. Abaixo, a última leitura com dados.</div>` : ""}
-    <div class="two" style="margin-top:12px">
-      <div class="card">${cardH("Resumo", lk("s-ficha", "Ficha completa"))}
-        <div class="stats">
-          ${stat("Máxima", com ? fmtTp(T.max.t) + " °C" : "–", com ? `cabo ${T.max.c} · sensor ${T.max.s}` : "")}
-          ${stat("Média", com ? fmtN(T.avg) + " °C" : "–", com ? "massa de grãos" : "")}
-          ${stat("Ocupação", S.ocup != null ? "≈ " + fmtN(S.ocup * 100, 0) + "%" : "–", S.ocup != null ? (S.t != null && !S.vazio ? `≈ ${fmtT(S.t, 0)}` : "") : "não informada")}
-          ${stat("Último expurgo", S.fito.ultExp ? fmtD(S.fito.ultExp) : "–", S.fito.ultExp ? `há ${S.fito.diasExp} dias` : S.fito.semExp ? "sem expurgo (DOF)" : "sem registro")}
-        </div>
-        ${S.fito.carAte && NOW < S.fito.carAte ? `<div class="aviso-l">Em carência até ${fmtD(S.fito.carAte)}. ${esc(S.fito.carTxt || "")}</div>` : ""}
-        ${T && T.semLeitura.length && !vazUlt ? `<div class="aviso-l">Cabo(s) ${T.semLeitura.join(", ")} sem leitura na última leitura.</div>` : ""}
-      </div>
-      <div class="card">${cardH("Evolução da temperatura", '<span class="note" style="margin:0">últimas 5 leituras</span>')}<div class="chartbox"><canvas id="chSilo" aria-label="Temperatura média e máxima por leitura"></canvas></div></div>
-    </div>
-    <div class="card heat-card" style="margin-top:12px">${cardH("Mapa de temperaturas", tb)}${heat}</div>
-    ${T && T.notes.length ? `<h2>Diagnóstico <span class="h2n">${T.notes.length}</span></h2>${alertList(T.notes.map(n => ({...n, mod: "Termometria"})))}` : ""}
-    ${ldLista("Ferramentas e registros", [
-      ldItem("s-aer", "Assistente de aeração", null, "Informe a temperatura e a umidade do ar para saber se pode aerar agora"),
-      aer.length ? ldItem("s-aer-reg", "Registros de aeração", aer.length, "aba Aeração da planilha de cadastros") : "",
-      ldItem("s-ficha", "Ficha completa do silo", null, "capacidade, quantidade estimada, carência, aeração e relatório inteiro")])}
-    <div style="margin-top:12px">${gSilosEvol()}</div>`;
-  if ($("#selLeit")) $("#selLeit").onchange = e => { selLeit = +e.target.value; if (selLeit === T.lastDk) selLeit = null; renderSilos(); };
-  if ($("#btnHeat")) $("#btnHeat").onclick = () => { heatModo = heatModo === "pdf" ? "corte" : "pdf"; lsSet("painelUA.v2.heat", heatModo); renderSilos(); };
-  if (currentTab === "silos") { drawSiloChart(); desenharGraficos("silos"); }
-}
-
-/* ---------- confiabilidade da termometria ---------- */
-function gLeitRel() {
-  const rel = M.termRel.slice(0, 10).reverse(); if (rel.length < 2) return "";
-  const ref = Math.max(...rel.map(r => r.n));
-  return grafCard("confiab", "gLeitRel", "Leituras gravadas por relatório", "Sensores com valor em cada relatório. Vermelho = menos de 80% do melhor relatório do período.", 190,
-    c => ({type: "bar", data: {labels: rel.map(r => fmtDM(r.d)), datasets: [{label: "Leituras", data: rel.map(r => r.n), backgroundColor: rel.map(r => r.n < ref * 0.8 ? c.crit : c.s1), borderRadius: 4}]}, options: gOpts(c, {semLegenda: true, inteiro: true})}));
-}
-function siloCabosHTML(T) {
-  const susp = c => T.suspeitos.filter(x => x.c === c);
-  return `<div class="tbl-wrap"><table><thead><tr><th>Cabo</th><th class="n">Disponibilidade</th><th>Situação na última leitura</th><th>Sensores suspeitos</th><th>Ocorrência aberta</th></tr></thead><tbody>
-    ${T.saude.map(h => `<tr><td><b>Cabo ${h.c}${h.c === M.C.caboCentral ? " (central)" : ""}</b></td><td class="n">${h.avail != null ? fmtN(h.avail * 100, 0) + "%" : "–"}</td>
-      <td>${h.run ? badge("crit", h.nunca ? "Sem leitura em todo o período" : "Sem leitura desde " + fmtD(h.desde)) : h.avail != null && h.avail < 0.9 ? badge("warn", "Com falhas no período") : badge("ok", "Lendo")}</td>
-      <td>${susp(h.c).map(x => `<div>Sensor ${x.s}: ${esc(x.tipo.toLowerCase())} <span class="note">(${esc(x.det)})</span></div>`).join("") || "—"}</td>
-      <td>${h.ocorr ? "Sim" : h.run ? '<span style="color:var(--warn)">Não — registrar ocorrência</span>' : "—"}</td></tr>`).join("")}
-  </tbody></table></div><p class="note">Disponibilidade = leituras com dado ÷ leituras no período (${T.saude[0] ? T.saude[0].n : 0} leitura(s)).</p>`;
-}
-function confiabHTML(print) {
-  detLimpar("confiab"); GRAF.confiab = [];
-  const Ts = Object.values(M.thermo).sort((a, b) => (a.n || 0) - (b.n || 0));
-  const totC = Ts.reduce((a, T) => a + T.cabos.length, 0), offC = Ts.reduce((a, T) => a + T.semLeitura.length, 0);
-  const allS = Ts.flatMap(T => T.saude), disp = allS.filter(h => h.avail != null);
-  const dispMed = disp.length ? disp.reduce((a, h) => a + h.avail, 0) / disp.length : null;
-  const parados = Ts.flatMap(T => T.saude.filter(h => h.run && h.desde && daysBetween(h.desde, NOW) >= 7).map(h => ({...h, silo: T.silo})));
-  const susp = Ts.flatMap(T => T.suspeitos.map(x => ({...x, silo: T.silo})));
-  const ab = M.ocorr.filter(o => o.aberta), conc = M.ocorr.filter(o => !o.aberta && o.rp && o.dias != null);
-  const tmr = conc.length ? conc.reduce((a, o) => a + o.dias, 0) / conc.length : null;
-  const nDias = Math.max(0, ...Ts.map(T => T.saude[0] ? T.saude[0].n : 0)), maxC = Math.max(0, ...Ts.flatMap(T => T.cabos));
-  const colsC = Array.from({length: maxC}, (_, i) => i + 1).sort((a, b) => (a === M.C.caboCentral) - (b === M.C.caboCentral) || a - b);
-  const verifs = Object.entries(M.verif).flatMap(([silo, o]) => Object.values(o).map(v => ({...v, silo}))).sort((a, b) => b.d - a.d);
-  const fortes = susp.filter(x => !x.tipo.startsWith("Possível")).length, fracos = susp.length - fortes;
-  const comDiv = M.termRel.filter(t => t.check && t.check.prob.length).length;
-  detReg("confiab", "cf-susp", "Sensores com leitura suspeita", `<div class="tbl-wrap"><table><thead><tr><th>Silo</th><th>Cabo</th><th>Sensor</th><th>Situação</th><th>Detalhe</th></tr></thead><tbody>
-      ${susp.map(x => `<tr><td>${esc(x.silo)}</td><td>Cabo ${x.c}${x.c === M.C.caboCentral ? " (central)" : ""}</td><td>Sensor ${x.s}</td><td>${badge(x.descal || x.tipo.startsWith("Leitura") ? "crit" : x.tipo.startsWith("Possível") ? "info" : "warn", x.tipo)}</td><td>${esc(x.det)}</td></tr>`).join("") || vazioTxt(5, "Nenhum sensor suspeito.")}
-    </tbody></table></div>
-    <p class="note">"Fora do padrão dos vizinhos" e "possível travado" são indícios, não diagnóstico: um foco real também pode destoar dos vizinhos. Essas leituras continuam nos alertas até a conferência com termômetro de referência (aba Termometria_Verificação da planilha de cadastros).</p>`, {sub: `${fortes} com indício forte${fracos ? ` e ${fracos} possível(is) travado(s)` : ""}`});
-  detReg("confiab", "cf-parados", "Cabos parados há 7 dias ou mais", `<div class="tbl-wrap"><table><thead><tr><th>Silo</th><th>Cabo</th><th>Sem leitura desde</th><th class="n">Dias</th><th>Ocorrência aberta</th></tr></thead><tbody>
-      ${parados.map(h => `<tr><td>${esc(h.silo)}</td><td>Cabo ${h.c}${h.c === M.C.caboCentral ? " (central)" : ""}</td><td>${h.nunca ? "todo o período" : fmtD(h.desde)}</td><td class="n">${daysBetween(h.desde, NOW)}</td><td>${h.ocorr ? "Sim" : '<span style="color:var(--warn)">Não</span>'}</td></tr>`).join("") || vazioTxt(5, "Nenhum cabo parado há 7 dias ou mais.")}
-    </tbody></table></div><p class="note">Cabo parado por uma semana ou mais deve ter ocorrência registrada e cobrança formal da manutenção (aba Termometria_Ocorrências da planilha de cadastros).</p>`);
-  detReg("confiab", "cf-rel", "Relatórios de termometria lidos", `<p class="sub">Cada número do PDF é associado à coluna do sensor pela posição e a leitura é conferida linha por linha. Quando há mais de um relatório no mesmo dia, vale o mais recente.</p>
-    <div class="tbl-wrap"><table><thead><tr><th>Data e hora</th><th>Arquivo</th><th class="n">Valores no PDF</th><th class="n">Valores lidos</th><th>Silos</th><th>Conferência</th></tr></thead><tbody>
-      ${M.termRel.map(t => `<tr><td>${fmtDH(t.d)}</td><td style="overflow-wrap:anywhere">${esc(t.file)}</td><td class="n">${t.check ? t.check.tokens : "–"}</td><td class="n">${t.n}</td><td>${t.unidades.join(", ")}</td><td>${!t.check ? badge("info", "Sem conferência") : t.check.prob.length ? badge("crit", "Divergência") + `<div class="note" style="margin:2px 0 0">${esc(t.check.prob.slice(0, 3).join("; "))}</div>` : badge("ok", "Confere")}${t.usado ? "" : `<div class="note" style="margin:2px 0 0">não usado: há leitura mais recente no mesmo dia</div>`}</td></tr>`).join("") || vazioTxt(6, "Nenhum relatório de termometria no período.")}
-    </tbody></table></div>`, {sub: `${M.termRel.length} relatório(s) no período${comDiv ? ` · ${comDiv} com divergência` : " · todos conferidos"}`});
-  detReg("confiab", "cf-ocorr", "Ocorrências de manutenção da termometria", `<div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Abertura</th><th>Silo</th><th>Cabo</th><th>Sensor</th><th>Problema</th><th>Chamado/OS</th><th class="n">Dias</th><th>Situação</th></tr></thead><tbody>
-      ${M.ocorr.map(o => `<tr><td>${esc(o.id)}</td><td>${fmtD(o.ab)}</td><td>${esc(o.silo)}</td><td>${o.c ?? ""}</td><td>${o.s ?? ""}</td><td>${esc(o.prob)}</td><td>${esc(o.os)}</td><td class="n">${o.dias ?? ""}</td><td>${o.aberta ? badge(o.dias > M.C.prazoRep ? "crit" : "warn", o.dias > M.C.prazoRep ? "Atrasada" : o.st) : badge("ok", o.st + (o.rp ? " em " + fmtD(o.rp) : ""))}</td></tr>`).join("") || vazioTxt(9, "Nenhuma ocorrência registrada. Registre as falhas na aba Termometria_Ocorrências da planilha de cadastros.")}
-    </tbody></table></div>`, {sub: `${ab.length} aberta(s)${tmr != null ? ` · tempo médio de reparo de ${fmtN(tmr, 0)} dias` : ""}`});
-  detReg("confiab", "cf-verif", "Verificações com termômetro de referência", `<div class="tbl-wrap"><table><thead><tr><th>Data</th><th>Silo</th><th>Cabo</th><th>Sensor</th><th class="n">Sistema (°C)</th><th class="n">Referência (°C)</th><th class="n">Desvio (°C)</th><th>Resultado</th></tr></thead><tbody>
-      ${verifs.map(v => `<tr><td>${fmtD(v.d)}</td><td>${esc(v.silo)}</td><td>${v.c}</td><td>${v.s}</td><td class="n">${fmtN(v.sis)}</td><td class="n">${fmtN(v.ref)}</td><td class="n">${v.desvio > 0 ? "+" : ""}${fmtN(v.desvio)}</td><td>${badge(v.descal ? "crit" : "ok", v.descal ? "Reprovado" : "Aprovado")}</td></tr>`).join("") || vazioTxt(8, "Nenhuma verificação registrada.")}
-    </tbody></table></div>
-    <p class="note">Tolerância usada: ±${fmtN(M.C.tolVer, 1)} °C. A verificação periódica da termometria é boa prática; nas normas CONAB consultadas, a calibração obrigatória com cronograma se refere a balanças e medidores de umidade.</p>`);
-  Ts.forEach(T => detReg("confiab", "cf-s-" + slug(T.silo), `${T.silo} — cabos de termometria`, siloCabosHTML(T), {rel: false}));
-  const cell = (T, c) => {
-    const h = T.saude.find(x => x.c === c); if (!h) return `<td class="mc" style="color:var(--muted)">—</td>`;
-    const ns = T.suspeitos.filter(x => x.c === c).length, pt = ns ? `<i class="pt" title="${ns} sensor(es) com leitura suspeita"></i>` : "";
-    if (h.run) return `<td class="mc crit">sem leitura${pt}<small>${h.nunca ? "todo o período" : "desde " + fmtDM(h.desde)}</small></td>`;
-    if (h.avail < 0.9) return `<td class="mc warn">${fmtN(h.avail * 100, 0)}%${pt}<small>com falhas</small></td>`;
-    return `<td class="mc">${fmtN(h.avail * 100, 0)}%${pt}</td>`;
-  };
-  return `
-    ${print ? `<h2>Termometria: confiabilidade — ${esc(M.C.nome)}</h2>` : ""}
-    <p class="sub" style="margin-top:0">Relatórios dos últimos ${M.C.histDias} dias · ${nDias} leitura(s) no período${print ? " · emitido em " + fmtDH(new Date()) : ""}</p>
-    <div class="grid g-kpi">
-      ${kpi(offC ? "crit" : "ok", "Cabos com leitura", totC ? `${totC - offC} de ${totC}` : "–", `${offC} sem leitura na última leitura`)}
-      ${kpi(dispMed != null && dispMed < 0.9 ? "warn" : "ok", "Disponibilidade média", dispMed != null ? fmtN(dispMed * 100, 0) + "%" : "–", "leituras com dado no período")}
-      ${parados.length ? kpiD("crit", "Parados há 7 dias ou mais", parados.length, "cabos · exigem cobrança formal", "cf-parados") : kpi("ok", "Parados há 7 dias ou mais", 0, "nenhum cabo")}
-      ${susp.length ? kpiD(fortes ? "warn" : "ok", "Sensores suspeitos", fortes, fracos ? `+ ${fracos} possível(is) travado(s)` : "implausível, fora do padrão ou parou", "cf-susp") : kpi("ok", "Sensores suspeitos", 0, "nenhum")}
-    </div>
-    <div style="margin-top:12px">${gLeitRel()}</div>
-    <h2>Disponibilidade por silo e cabo</h2>
-    <p class="sub">Percentual de leituras com dado no período; em destaque, só os cabos com falha. O ponto laranja indica sensor com leitura suspeita. Clique no silo para ver os cabos.</p>
-    <div class="tbl-wrap"><table class="mtz"><thead><tr><th>Silo</th>${colsC.map(c => `<th style="text-align:center">Cabo ${c}${c === M.C.caboCentral ? "<br>(central)" : ""}</th>`).join("")}</tr></thead><tbody>
-      ${Ts.map(T => `<tr><th class="mc-s"><button class="lk" data-det="cf-s-${slug(T.silo)}">${esc(T.silo)}</button>${T.vazio ? '<small class="note" style="display:block;margin:0">vazio</small>' : ""}</th>${colsC.map(c => cell(T, c)).join("")}</tr>`).join("") || vazioTxt(1, "Sem leituras de termometria.")}
-    </tbody></table></div>
-    ${ldLista("Registros", [
-      ldItem("cf-rel", "Relatórios de termometria lidos", M.termRel.length, comDiv ? `${comDiv} com divergência na conferência` : "todos conferidos linha por linha", comDiv ? "crit" : ""),
-      ldItem("cf-ocorr", "Ocorrências de manutenção", ab.length ? ab.length + " aberta(s)" : M.ocorr.length, tmr != null ? `tempo médio de reparo: ${fmtN(tmr, 0)} dias` : "aba Termometria_Ocorrências da planilha", ab.length ? "warn" : ""),
-      ldItem("cf-verif", "Verificações com termômetro de referência", verifs.length, verifs.filter(v => v.descal).length ? `${verifs.filter(v => v.descal).length} sensor(es) reprovado(s)` : "aba Termometria_Verificação da planilha", verifs.some(v => v.descal) ? "crit" : ""),
-      susp.length ? ldItem("cf-susp", "Sensores com leitura suspeita", susp.length, "implausível, fora do padrão dos vizinhos, parou ou travado", fortes ? "warn" : "") : ""])}`;
-}
-function renderConfiab() { $("#v-confiab").innerHTML = confiabHTML(false); if (currentTab === "confiab") desenharGraficos("confiab"); }
-
-/* ---------- estoque ---------- */
-function gProdutos() {
-  const ag = {};
-  M.armazens.forEach(a => a.itens.forEach(i => { if (i.t > 0.0005) { const k = titulo(i.produto).replace(/\s+–\s+Safra.*$/i, ""); ag[k] = (ag[k] || 0) + i.t; } }));
-  const top = Object.entries(ag).sort((a, b) => b[1] - a[1]).slice(0, 10); if (!top.length) return "";
-  return grafCard("estoque", "gProdutos", "Produtos em estoque", "Soma de todos os armazéns, em toneladas (10 maiores).", Math.max(200, top.length * 30),
-    c => ({type: "bar", data: {labels: top.map(t => t[0]), datasets: [{label: "Saldo", data: top.map(t => +t[1].toFixed(1)), backgroundColor: c.s1, borderRadius: 4}]}, options: gOpts(c, {horiz: true, unid: " t", semLegenda: true})}));
-}
-function gMovArm() {
-  const arms = M.armazens.filter(a => a.entT || a.saiT); if (!arms.length) return "";
-  return grafCard("estoque", "gMovArm", "Entradas e saídas no mês", "Por armazém, em toneladas.", 230,
-    c => ({type: "bar", data: {labels: arms.map(a => a.code), datasets: [{label: "Entradas", data: arms.map(a => +a.entT.toFixed(1)), backgroundColor: c.s3, borderRadius: 4}, {label: "Saídas", data: arms.map(a => +a.saiT.toFixed(1)), backgroundColor: c.s2, borderRadius: 4}]}, options: gOpts(c, {unid: " t"})}));
-}
-function renderEstoque() {
-  detLimpar("estoque"); GRAF.estoque = [];
-  const linhas = armLinhas();
-  regArmazens("estoque", linhas);
-  if (M.silos.length && M.silos[0].capI) detReg("estoque", "est-capac", "Como a capacidade dos silos é estimada", capacidadeHTML().replace(/^<div class="card" style="margin-top:12px">/, '<div class="card">'), {rel: false});
-  if (!M.est.rep) {
-    $("#v-estoque").innerHTML = `${vazioCard("Nenhum controle de estoque carregado", 'Salve na pasta Controle_de_Estoque os PDFs do "Demonstrativo de Estoque e Faturamento" de cada armazém, um por mês.')}
-      ${linhas.length ? `<h2>Armazéns</h2><div class="card lista-arm">${linhas.map(armRow).join("")}</div>` : ""}`;
-    return;
-  }
-  const ent = M.est.defas.length ? "armazéns com demonstrativo do mês" : "todos os armazéns";
-  $("#v-estoque").innerHTML = `
-    <p class="sub" style="margin-top:0">Posição de <b>${fmtD(M.est.ate)}</b> · ${esc(M.est.fonte)} · emitido em ${fmtD(M.est.emitido)}</p>
-    ${M.est.defas.length ? `<div class="aviso-l" style="margin:0 0 12px">Sem demonstrativo de ${mesRefLbl(isoDia(M.est.ate))} para ${esc(M.est.defas.join(", "))}: foi usado o mês mais recente disponível.</div>` : ""}
-    <div class="grid g-kpi">
-      ${kpi("ok", "Estoque total", fmtN(M.est.totalT, 0) + " t", M.est.valor != null ? fmtR(M.est.valor) + " (valor fiscal)" : `${M.armazens.length} armazém(ns)`)}
-      ${kpi("ok", "Entradas no mês", "+" + fmtN(M.est.entT, 0) + " t", ent)}
-      ${kpi("ok", "Saídas no mês", "−" + fmtN(M.est.saiT, 0) + " t", ent)}
-    </div>
-    <h2>Armazéns</h2>
-    <p class="sub">Clique no armazém para ver produtos, quadras e capacidade.</p>
-    <div class="card lista-arm">${linhas.map(armRow).join("")}</div>
-    <div class="grid g-2" style="margin-top:12px">${gProdutos()}${gMovArm()}</div>
-    ${M.est.hist.length > 1 ? `<div class="card graf" style="margin-top:12px">${cardH("Evolução do saldo por armazém", '<span class="note" style="margin:0">saldo no fim de cada mês</span>')}<div class="chartbox"><canvas id="chEst" aria-label="Saldo por armazém em cada mês"></canvas></div></div>` : ""}
-    ${DETS["est-capac"] ? ldLista("Métodos", [ldItem("est-capac", "Como a capacidade dos silos é estimada", null, "diâmetro, altura, massa específica e o cone de grãos sob o teto")]) : ""}`;
-  if (currentTab === "estoque") { drawEstChart(); desenharGraficos("estoque"); }
-}
-
-/* ---------- tratamentos (DOF e DEPQ) ---------- */
-function gCobert() {
-  const ins = (M.fito.inset || []).filter(i => i.cons > 0); if (!ins.length) return "";
-  return grafCard("fito", "gCobert", "Cobertura do estoque de inseticidas", "Saldo ÷ consumo do último mês: quantos meses o saldo dura no ritmo atual.", Math.max(170, ins.length * 36),
-    c => ({type: "bar", data: {labels: ins.map(i => i.nome), datasets: [{label: "Meses", data: ins.map(i => +(i.saldo / i.cons).toFixed(1)), backgroundColor: ins.map(i => i.saldo / i.cons < 2 ? c.crit : i.saldo / i.cons < 4 ? c.warn : c.s3), borderRadius: 4}]}, options: (o => { o.scales.x.title = {display: true, text: "meses de consumo", color: c.text}; o.plugins.tooltip.callbacks = {label: x => `${fmtN(x.parsed.x, 1)} meses`}; return o; })(gOpts(c, {horiz: true, semLegenda: true}))}));
-}
-function gExpConv() {
-  const F = M.fito; if (!F.totalConv || !F.totalConv.atual) return "";
-  return grafCard("fito", "gExpConv", "Estoque convencional expurgado no mês", `${fmtT(F.totalConv.exp / 1000)} de ${fmtT(F.totalConv.atual / 1000)} (${fmtN(F.totalConv.exp / F.totalConv.atual * 100, 0)}%), por produto do DOF.`, Math.max(170, F.estoqueConv.length * 28),
-    c => ({type: "bar", data: {labels: F.estoqueConv.map(e => titulo(e.produto)), datasets: [{label: "Expurgado", data: F.estoqueConv.map(e => +(e.exp / 1000).toFixed(1)), backgroundColor: c.s3}, {label: "Não expurgado", data: F.estoqueConv.map(e => +(e.nexp / 1000).toFixed(1)), backgroundColor: c.grid}]}, options: gOpts(c, {horiz: true, stacked: true, unid: " t"})}));
-}
-function renderFito() {
-  detLimpar("fito"); GRAF.fito = [];
-  const F = M.fito;
-  if (!F.dof && !F.depq && !M.trats.length) { $("#v-fito").innerHTML = vazioCard("Nenhum DOF ou DEPQ carregado", "Salve os PDFs gerados no SEI nas pastas DOF e DEPQ da UA. Tratamentos com data exata também podem ser registrados na aba Tratamentos da planilha de cadastros."); return; }
-  const det = F.detector, detCrit = det && (det.nao || /aquisi|n[ãa]o possui/i.test(det.obs));
-  const expA = F.alvos.filter(a => a.sev === "crit").length, expP = F.alvos.filter(a => a.sev === "warn").length;
-  const insV = F.inset.filter(i => i.sev === "crit").length, insA = F.inset.filter(i => i.sev === "warn").length;
-  const mk = p => p.y * 12 + p.m, prox = F.alvos.filter(a => a.prox).sort((a, b) => mk(a.prox) - mk(b.prox))[0];
-  const carAp = F.aplic.filter(a => a.carAte && NOW < a.carAte), carTr = M.trats.filter(t => t.sev !== "ok"), nCar = carAp.length + carTr.length;
-  const carTxt = a => a.carAte ? (NOW < a.carAte ? badge("warn", "até " + fmtD(a.carAte)) : "encerrada em " + fmtD(a.carAte)) : a.info && a.info.gas ? "após a liberação" : "—";
-  const aplicFull = `<div class="tbl-wrap"><table><thead><tr><th>Forma</th><th>Produto</th><th>Quantidade</th><th>Tratado</th><th>Dose</th><th>Período informado</th><th>Carência</th><th>Conferência</th></tr></thead><tbody>
-      ${F.aplic.map(a => `<tr><td>${esc(a.forma)}<div class="note" style="margin:0">${esc(a.secao)}</div></td><td><b>${esc(a.nome)}</b></td><td>${esc(a.quant)}</td><td>${esc(a.alvo || "—")}</td><td>${esc(a.dose)}</td><td>${fmtD(a.ini)} a ${fmtD(a.fim)}</td><td>${carTxt(a)}</td>
-        <td>${a.avisos.map(x => `<div>⚠️ ${esc(x)}</div>`).join("") || (a.info ? `<span class="note">${esc(a.info.fonte)}</span>` : "—")}</td></tr>`).join("") || vazioTxt(8, "Nenhuma aplicação informada no DOF.")}
-    </tbody></table></div>
-    <p class="note">O DOF informa o período do mês, não o dia de cada aplicação. Por segurança, a carência é contada do fim do período. Para controlar reentrada e carência pela data real, registre a aplicação na aba Tratamentos da planilha de cadastros.</p>`;
-  F.aplic.forEach((a, i) => detReg("fito", "ft-ap-" + i, a.nome, `<div class="card"><dl class="kv">
-      <dt>Forma</dt><dd>${esc(a.forma)} <span class="note" style="font-weight:400">(${esc(a.secao)})</span></dd>
-      <dt>Quantidade</dt><dd>${esc(a.quant)}</dd><dt>Tratado</dt><dd>${esc(a.alvo || "—")}</dd><dt>Dose</dt><dd>${esc(a.dose)}</dd>
-      <dt>Período informado</dt><dd>${fmtD(a.ini)} a ${fmtD(a.fim)}</dd><dt>Carência</dt><dd>${carTxt(a)}</dd>
-      ${a.info ? `<dt>Referência</dt><dd style="font-weight:400">${esc(a.info.fonte)}</dd>` : ""}</dl></div>
-      ${a.avisos.length ? `<h2>Conferência com a bula</h2><ul class="obs">${a.avisos.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="note">Dose e período conferidos com a bula de referência, sem divergência.</p>`}`, {rel: false, sub: `DOF ${mesLabel(F.mesDof)}`}));
-  detReg("fito", "ft-aplic", `Aplicações do mês — DOF ${mesLabel(F.mesDof)}`, aplicFull, {largo: true});
-  detReg("fito", "ft-inset", "Estoque de inseticidas", `<div class="tbl-wrap"><table><thead><tr><th>Produto</th><th>Forma</th><th class="n">Saldo anterior</th><th class="n">Consumo</th><th class="n">Saldo</th><th>Validade</th><th>Situação</th><th>Contrato</th></tr></thead><tbody>
-      ${F.inset.map(i => `<tr><td><b>${esc(i.nome)}</b></td><td>${i.forma}</td><td class="n">${fmtN(i.ant)} ${i.un}</td><td class="n">${fmtN(i.cons)} ${i.un}</td><td class="n"><b>${fmtN(i.saldo)} ${i.un}</b></td><td>${i.validade ? mesLabel(i.validade) : "—"}</td><td>${badge(i.sev, i.st)}</td><td>${esc(i.contrato || "—")}</td></tr>`).join("") || vazioTxt(8, "Sem movimentação de inseticidas no DOF.")}
-    </tbody></table></div>`, {largo: true, sub: `${insV} vencido(s) · ${insA} a vencer em ${M.C.avisoInset} dias`});
-  if (F.totalConv) detReg("fito", "ft-conv", "Estoque convencional expurgado no mês", `<div class="tbl-wrap"><table><thead><tr><th>Produto (DOF)</th><th class="n">Saldo anterior (t)</th><th class="n">Saldo atual (t)</th><th class="n">Expurgado (t)</th><th class="n">Não expurgado (t)</th></tr></thead><tbody>
-      ${F.estoqueConv.map(e => `<tr><td>${esc(e.produto)}</td><td class="n">${fmtN(e.ant / 1000, 3)}</td><td class="n">${fmtN(e.atual / 1000, 3)}</td><td class="n">${e.exp ? "<b>" + fmtN(e.exp / 1000, 3) + "</b>" : "–"}</td><td class="n">${fmtN(e.nexp / 1000, 3)}</td></tr>`).join("")}
-    </tbody></table></div>`, {sub: `${fmtT(F.totalConv.exp / 1000)} expurgadas de ${fmtT(F.totalConv.atual / 1000)}`});
-  if (F.pragas.length) detReg("fito", "ft-pragas", "Pragas informadas no DOF (granel)", `<div class="card">${F.pragas.map(p => `<span class="chip">${esc(p)}</span>`).join(" ")}</div>`);
-  if (F.obs.length) detReg("fito", "ft-obs", "Observações do DOF", `<ul class="obs">${F.obs.map(o => `<li><span class="note">${esc(o.secao)}</span> ${esc(o.texto)}</li>`).join("")}</ul>`, {sub: `DOF ${mesLabel(F.mesDof)}`});
-  if (F.operacoes.length) detReg("fito", "ft-oper", `Operações informadas no DEPQ ${mesLabel(F.mesDepq)}`, `<div class="tbl-wrap"><table><thead><tr><th>Operação</th><th>Quantidades</th></tr></thead><tbody>${F.operacoes.map(o => `<tr><td>${esc(o.desc)}</td><td>${esc(o.quant || "—")}</td></tr>`).join("")}</tbody></table></div>`);
-  if (M.trats.length) detReg("fito", "ft-trats", "Tratamentos registrados na planilha (datas exatas)", `<div class="tbl-wrap"><table><thead><tr><th>Data/hora</th><th>Tipo</th><th>Local/Lote</th><th>Produto</th><th>Reentrada</th><th>Fim da carência</th><th>Situação</th><th>Verificações</th></tr></thead><tbody>
-      ${M.trats.map(t => `<tr><td>${fmtDH(t.start)}</td><td>${esc(t.tipo)}</td><td>${esc(t.local)} ${esc(t.lote)}</td><td>${esc(t.pkey)}</td><td>${esc(t.reentTxt)}</td><td>${fmtD(t.fimCar)}</td><td>${badge(t.sev, t.sev === "ok" ? "Liberado" : t.sev === "crit" ? "Interditado" : "Em carência")}</td><td>${t.issues.map(([s, m]) => `<div>${SEV_ICON[s]} ${esc(m)}</div>`).join("") || "—"}</td></tr>`).join("")}
-    </tbody></table></div>`, {largo: true});
-  detReg("fito", "ft-bulas", "Referência das bulas usada nas conferências", `<div class="tbl-wrap"><table><thead><tr><th>Produto</th><th class="n">Carência em grãos (d)</th><th class="n">Carência em superfícies (d)</th><th>Dose</th><th>Exposição mínima</th><th>Liberação da área</th><th>Fonte</th></tr></thead><tbody>
-      ${FITO_PADRAO.filter(f => f.nome !== "Fosfeto de alumínio").map(f => `<tr><td><b>${esc(f.nome)}</b>${f.reg ? `<div class="note" style="margin:0">${esc(f.reg)}</div>` : ""}</td><td class="n">${f.carGraos ?? "–"}</td><td class="n">${f.carSup ?? "–"}</td><td>${f.doseGraos ? f.doseGraos.join(" a ") + " mL/t de grãos" : f.doseGm3 ? fmtN(f.doseGm3, 0) + " g/m³ de fosfeto" : "–"}</td><td>${f.expoSacaria ? `${f.expoSacaria} h em sacaria; ${f.expoGranel} h em silos e graneleiros (acima de 25 °C)` : "–"}</td><td>${f.gas ? `PH3 abaixo de ${fmtN(f.ph3, 2)} ppm medido com detector${f.aeracaoDias ? `; aeração mínima de ${f.aeracaoDias.join(" a ")} dias` : ""}` : f.reent ? `${f.reent} h` : "após secagem da calda"}</td><td>${esc(f.fonte)}</td></tr>`).join("")}
-    </tbody></table></div>
-    <p class="note">Confira sempre a bula da embalagem em uso e o receituário agronômico. Protecphos 56: o quadro de dosagem da bula indica 96 h de exposição, mas o item "Tempo de exposição" exige no mínimo 120 h em sacaria e 240 h em silos e graneleiros acima de 25 °C (entre 15 e 25 °C, prolongar 20%; abaixo de 15 °C, não fumigar). O painel usa o valor mais restritivo.</p>`, {largo: true});
-  $("#v-fito").innerHTML = `
-    <div class="grid g-kpi">
-      ${kpi(expA ? "crit" : expP ? "warn" : "ok", "Expurgos atrasados", expA, `${expP} previsto(s) para este mês`)}
-      ${kpi("ok", "Próximo expurgo", prox ? mesLabel(prox.prox) : "–", prox ? esc(prox.alvo) : "sem previsão no DEPQ")}
-      ${kpi(nCar ? "warn" : "ok", "Em carência agora", nCar, nCar ? [...carAp.map(a => a.alvo || a.nome), ...carTr.map(t => t.local || t.pkey)].slice(0, 3).map(esc).join(", ") : "nenhum produto ou local")}
-      ${kpiD(insV ? "crit" : insA ? "warn" : "ok", "Inseticidas com alerta", insV + insA, `${insV} vencido(s) · ${insA} a vencer`, "ft-inset")}
-    </div>
-    ${detCrit ? `<div class="aviso-l crit" style="margin-top:12px">Detector de gases (DEPQ, item 32): "${det.sim ? "Sim" : "Não"}"${det.obs ? " — " + esc(det.obs) : ""}. A reentrada após expurgo com fosfina exige medir PH3 abaixo de ${fmtN(F.ph3, 2)} ppm com detector de fosfina (${esc(F.ph3Fonte)}).</div>` : ""}
-    <h2>Expurgos: último e próximo</h2>
-    <div class="tbl-wrap"><table><thead><tr><th>Produto / local</th><th>Último expurgo</th><th>Próximo previsto</th><th>Situação</th></tr></thead><tbody>
-      ${F.alvos.map(a => `<tr><td><b>${esc(a.alvo)}</b>${a.silos && a.silos.length ? `<div class="note" style="margin:0">silos ${a.silos.join(", ")}</div>` : ""}</td><td>${a.ult ? `${fmtD(a.ult)} <span class="note">(há ${daysBetween(a.ult, NOW)} dias)</span>` : esc(a.ultTxt || "—")}</td><td>${esc(a.prox ? mesLabel(a.prox) : (a.proxTxt || "—"))}</td><td>${badge(a.sev, a.st)}</td></tr>`).join("") || vazioTxt(4, "Sem informação de expurgo nos documentos carregados.")}
-    </tbody></table></div>
-    <p class="note">Último expurgo pela data das observações do DOF (ou pelo mês do DEPQ); próximo conforme o DEPQ de ${mesLabel(F.mesDepq)}.</p>
-    <section class="so-tela"><h2>Aplicações do mês — DOF ${mesLabel(F.mesDof)}</h2>
-    <div class="tbl-wrap"><table><thead><tr><th>Produto</th><th>Tratado</th><th>Período</th><th>Carência</th><th>Conferência</th><th></th></tr></thead><tbody>
-      ${F.aplic.map((a, i) => `<tr${trDet("ft-ap-" + i)}><td><b>${esc(a.nome)}</b><div class="note" style="margin:0">${esc(a.forma)} · ${esc(a.quant)}</div></td><td>${esc(a.alvo || "—")}</td><td>${fmtDM(a.ini)} a ${fmtDM(a.fim)}</td><td>${carTxt(a)}</td><td>${a.avisos.length ? badge("warn", a.avisos.length + " aviso(s)") : badge("ok", "Confere")}</td>${tdChev}</tr>`).join("") || vazioTxt(6, "Nenhuma aplicação informada no DOF.")}
-    </tbody></table></div></section>
-    <div class="grid g-2" style="margin-top:12px">${gCobert()}${gExpConv()}</div>
-    ${ldLista("Mais informações", [
-      ldItem("ft-inset", "Estoque de inseticidas", F.inset.length, "saldo, consumo, validade e contrato", insV ? "crit" : insA ? "warn" : ""),
-      ldItem("ft-aplic", "Aplicações do mês — tabela completa", F.aplic.length, "quantidade, dose e conferência com a bula"),
-      DETS["ft-conv"] ? ldItem("ft-conv", "Estoque convencional expurgado — por produto", F.estoqueConv.length, "saldo anterior, atual e expurgado") : "",
-      DETS["ft-pragas"] ? ldItem("ft-pragas", "Pragas informadas no DOF", F.pragas.length, F.pragas.slice(0, 3).join(", ")) : "",
-      DETS["ft-obs"] ? ldItem("ft-obs", "Observações do DOF", F.obs.length, "texto informado no documento") : "",
-      DETS["ft-oper"] ? ldItem("ft-oper", "Operações informadas no DEPQ", F.operacoes.length, "") : "",
-      DETS["ft-trats"] ? ldItem("ft-trats", "Tratamentos registrados na planilha", M.trats.length, "datas exatas, reentrada e carência", carTr.length ? "warn" : "") : "",
-      ldItem("ft-bulas", "Referência das bulas", null, "carência, dose, exposição e liberação usadas nas conferências")])}`;
-  if (currentTab === "fito") desenharGraficos("fito");
-}
-
-/* ---------- qualidade ---------- */
-function gQual() {
-  const cs = M.certs.slice(-8); if (!cs.length) return "";
-  const par = [["umidade", "Umidade"], ["avariados", "Total avariados"], ["ardidos", "Ardidos"], ["quebrados", "Quebrados"], ["mei", "Mat. estr. e imp."], ["carunchados", "Carunchados"]].filter(([k]) => cs.some(x => x[k] != null));
-  return grafCard("qualidade", "gQual", "Resultados dos laudos", "Em % por lote (últimos 8 laudos).", 250, c => {
-    const pal = PALETA_G(c);
-    return {type: "bar", data: {labels: par.map(p => p[1]), datasets: cs.map((x, i) => ({label: "Lote " + (x.lote || "?"), data: par.map(([k]) => x[k]), backgroundColor: pal[i % pal.length], borderRadius: 3}))}, options: gOpts(c, {unid: "%", dec: 2})};
-  });
-}
-function renderQualidade() {
-  detLimpar("qualidade"); GRAF.qualidade = [];
-  if (!M.certs.length) { $("#v-qualidade").innerHTML = vazioCard("Nenhum certificado de classificação carregado", "Salve os PDFs dos laudos na pasta Classificacao_Graos da UA."); return; }
-  const p = v => v == null ? "–" : fmtN(v, 2) + "%";
-  const uso = (c, k) => { const v = c[k]; if (v == null || !c.enq || !IN60[Math.min(c.enq.nivel, 2)][k]) return null; return v / IN60[Math.min(c.enq.nivel, 2)][k]; };
-  const corUso = u => u == null ? "" : u > 1 ? "color:var(--crit);font-weight:700" : u >= 0.85 ? "color:var(--warn);font-weight:700" : "";
-  const cel = (c, k) => { const v = c[k]; if (v == null) return `<td class="n">–</td>`; const u = uso(c, k); return `<td class="n" style="${corUso(u)}"${u != null ? ` title="Limite do ${IN60[Math.min(c.enq.nivel, 2)].t}: ${fmtN(IN60[Math.min(c.enq.nivel, 2)][k], 2)}%"` : ""}>${p(v)}</td>`; };
-  const tipoB = c => c.enq ? badge(c.enq.nivel === 0 ? "ok" : c.enq.nivel <= 2 ? "info" : "crit", c.enq.tipo) : "—";
-  const full = `<div class="tbl-wrap"><table><thead><tr><th>Lote / laudo</th><th>Produto</th><th class="n">Peso (t)</th><th class="n">Umidade</th><th class="n">Mat. estr. e imp.</th><th class="n">Quebrados</th><th class="n">Carunchados</th><th class="n">Ardidos</th><th class="n">Total avariados</th><th>Tipo no laudo</th><th>Tipo pelos resultados</th></tr></thead><tbody>
-      ${M.certs.map(c => `<tr><td><b>Lote ${esc(c.lote || "?")}</b><div class="note" style="margin:0">laudo ${esc(c.laudo || "?")} · ${fmtD(c.d)}${c.arm ? " · " + esc(c.arm) : ""}</div></td><td>${esc(titulo(c.produto || ""))}<div class="note" style="margin:0">${esc(titulo([c.grupo, c.classe].filter(Boolean).join(" · ")))} · safra ${esc(c.safra || "?")}</div></td><td class="n">${c.pesoKg ? fmtN(c.pesoKg / 1000, 0) : "–"}</td>
-        <td class="n" style="${c.umidade > M.C.umidMax ? "color:var(--crit);font-weight:700" : ""}">${p(c.umidade)}</td>${cel(c, "mei")}${cel(c, "quebrados")}${cel(c, "carunchados")}${cel(c, "ardidos")}${cel(c, "avariados")}
-        <td>${esc(c.tipo || "—")}</td><td>${tipoB(c)}</td></tr>`).join("")}
-    </tbody></table></div>
-    <p class="note">Laranja = valor a partir de 85% do limite do tipo; vermelho = acima do limite. O laudo retrata o produto na data da classificação; a qualidade atual depende da conservação.</p>`;
-  detReg("qualidade", "q-full", "Laudos — tabela completa", full, {largo: true});
-  detReg("qualidade", "q-in60", "Limites da IN MAPA 60/2011 — milho (Tabela 1)", `<div class="tbl-wrap"><table><thead><tr><th>Enquadramento</th><th class="n">Ardidos</th><th class="n">Total de avariados</th><th class="n">Quebrados</th><th class="n">Mat. estranhas e impurezas</th><th class="n">Carunchados</th></tr></thead><tbody>
-      ${IN60.map(L => `<tr><td><b>${L.t}</b></td><td class="n">${fmtN(L.ardidos, 2)}%</td><td class="n">${fmtN(L.avariados, 2)}%</td><td class="n">${fmtN(L.quebrados, 2)}%</td><td class="n">${fmtN(L.mei, 2)}%</td><td class="n">${fmtN(L.carunchados, 2)}%</td></tr>`).join("")}
-      <tr><td><b>Fora de Tipo</b></td><td class="n">5,00%</td><td class="n">20,00%</td><td class="n">acima de 5,00%</td><td class="n">acima de 2,00%</td><td class="n">8,00%</td></tr>
-    </tbody></table></div>
-    <p class="note">Umidade recomendada para comercialização: até 14,0% (art. 11). Milho com insetos vivos não pode ser comercializado sem expurgo ou outro controle eficaz (art. 5º, § 3º, I, c).</p>`);
-  M.certs.forEach((c, i) => {
-    const par = [["umidade", "Umidade"], ["mei", "Matérias estranhas e impurezas"], ["quebrados", "Quebrados"], ["carunchados", "Carunchados"], ["ardidos", "Ardidos"], ["avariados", "Total de avariados"], ["fermentados", "Fermentados"], ["chochos", "Chochos e imaturos"], ["germinados", "Germinados"], ["gessados", "Gessados"], ["mofados", "Mofados"]];
-    detReg("qualidade", "q-" + i, `Lote ${c.lote || "?"} — laudo ${c.laudo || "?"}`, `<div class="card"><div class="stats">${stat("Produto", esc(titulo(c.produto || "—")), esc(titulo([c.grupo, c.classe].filter(Boolean).join(" · "))))}${stat("Peso", c.pesoKg ? fmtN(c.pesoKg / 1000, 0) + " t" : "–", c.acond ? esc(c.acond) : "")}${stat("Tipo no laudo", esc(c.tipo || "—"))}${stat("Pelos resultados", c.enq ? esc(c.enq.tipo) : "—", "IN MAPA 60/2011")}</div></div>
-      <h2>Resultados</h2><div class="tbl-wrap"><table><thead><tr><th>Parâmetro</th><th class="n">Resultado</th><th class="n">Limite do tipo</th></tr></thead><tbody>
-      ${par.filter(([k]) => c[k] != null).map(([k, n]) => { const u = uso(c, k), lim = c.enq && IN60[Math.min(c.enq.nivel, 2)][k]; return `<tr><td>${n}</td><td class="n" style="${k === "umidade" && c.umidade > M.C.umidMax ? "color:var(--crit);font-weight:700" : corUso(u)}">${p(c[k])}</td><td class="n">${k === "umidade" ? "até " + fmtN(M.C.umidMax, 1) + "% (comercialização)" : lim ? fmtN(lim, 2) + "%" : "–"}</td></tr>`; }).join("")}
-      </tbody></table></div>
-      ${c.avisos.length ? `<h2>Observações</h2><ul class="obs">${c.avisos.map(a => `<li>${esc(a[1].charAt(0).toUpperCase() + a[1].slice(1))}.</li>`).join("")}</ul>` : ""}
-      <p class="note">Classificado em ${fmtD(c.d)}${c.safra ? " · safra " + esc(c.safra) : ""}${c.arm ? " · " + esc(c.arm) : ""}${c.fornecedor ? " · fornecedor " + esc(titulo(c.fornecedor)) : ""}.</p>`, {rel: false, sub: `${esc(titulo(c.produto || ""))} · ${fmtD(c.d)}`});
-  });
-  const ress = M.certs.filter(c => c.sev === "warn" || c.sev === "crit" || c.avisos.some(a => a[0] === "warn" || a[0] === "crit")).length;
-  const maxU = M.certs.reduce((m, c) => c.umidade != null && (!m || c.umidade > m.umidade) ? c : m, null), maxA = M.certs.reduce((m, c) => c.avariados != null && (!m || c.avariados > m.avariados) ? c : m, null);
-  $("#v-qualidade").innerHTML = `
-    <div class="grid g-kpi">
-      ${kpi("ok", "Laudos lidos", M.certs.length, `${new Set(M.certs.map(c => titulo(c.produto || ""))).size} produto(s)`)}
-      ${kpi(ress ? "warn" : "ok", "Laudos com ressalva", ress, ress ? "ver observações de cada lote" : "nenhuma")}
-      ${kpi(maxU && maxU.umidade > M.C.umidMax ? "crit" : "ok", "Maior umidade", maxU ? fmtN(maxU.umidade, 1) + "%" : "–", maxU ? `lote ${esc(maxU.lote || "?")} · limite ${fmtN(M.C.umidMax, 1)}%` : "")}
-      ${kpi("ok", "Maior total de avariados", maxA ? fmtN(maxA.avariados, 2) + "%" : "–", maxA ? `lote ${esc(maxA.lote || "?")}` : "")}
-    </div>
-    <section class="so-tela"><h2>Certificados de classificação</h2>
-    <p class="sub">Para milho, o painel refaz o enquadramento pela Tabela 1 da IN MAPA 60/2011. Clique no lote para ver todos os resultados.</p>
-    <div class="tbl-wrap"><table><thead><tr><th>Lote / laudo</th><th>Produto</th><th class="n">Umidade</th><th class="n">Total avariados</th><th>Tipo no laudo</th><th>Pelos resultados</th><th></th></tr></thead><tbody>
-      ${M.certs.map((c, i) => `<tr${trDet("q-" + i)}><td><b>Lote ${esc(c.lote || "?")}</b><div class="note" style="margin:0">laudo ${esc(c.laudo || "?")} · ${fmtD(c.d)}</div></td><td>${esc(titulo(c.produto || ""))}${c.avisos.length ? `<div class="note" style="margin:0;${c.avisos.some(a => a[0] === "crit" || a[0] === "warn") ? "color:var(--warn)" : ""}">${c.avisos.length} observação(ões)</div>` : ""}</td><td class="n" style="${c.umidade > M.C.umidMax ? "color:var(--crit);font-weight:700" : ""}">${p(c.umidade)}</td>${cel(c, "avariados")}<td>${esc(c.tipo || "—")}</td><td>${tipoB(c)}</td>${tdChev}</tr>`).join("")}
-    </tbody></table></div></section>
-    <div style="margin-top:12px">${gQual()}</div>
-    ${ldLista("Mais informações", [ldItem("q-full", "Laudos — tabela completa", M.certs.length, "todos os parâmetros com o limite do tipo"), ldItem("q-in60", "Limites da IN MAPA 60/2011 — milho", null, "Tabela 1: Tipo 1, 2, 3 e Fora de Tipo")])}`;
-  if (currentTab === "qualidade") desenharGraficos("qualidade");
-}
-
-/* ---------- fotos e MIP ---------- */
-let fotoFiltro = {tipo: "", sub: "", n: 48};
-function fotosFiltradas() { return FOTOS.filter(f => (!fotoFiltro.tipo || f.tipo === fotoFiltro.tipo) && (!fotoFiltro.sub || f.sub === fotoFiltro.sub)).sort((a, b) => b.data - a.data); }
-function gPragasMes() {
-  if (!FOTOS.some(f => f.tipo === "praga" || f.tipo === "isca")) return "";
-  const hoje = new Date(), meses = []; for (let k = 5; k >= 0; k--) meses.push(new Date(hoje.getFullYear(), hoje.getMonth() - k, 1));
-  const mk = d => d.getFullYear() * 12 + d.getMonth(), conta = tipo => meses.map(m => FOTOS.filter(f => f.tipo === tipo && f.data && mk(f.data) === mk(m)).length);
-  return grafCard("fotos", "gPragasMes", "Registros de pragas e iscas por mês", "Pela data da foto, nos últimos 6 meses.", 220,
-    c => ({type: "bar", data: {labels: meses.map(mesCurto), datasets: [{label: "Pragas", data: conta("praga"), backgroundColor: c.crit, borderRadius: 4}, {label: "Iscas", data: conta("isca"), backgroundColor: c.warn, borderRadius: 4}]}, options: gOpts(c, {inteiro: true})}));
-}
-function renderFotos() {
-  const el = $("#v-fotos"); if (!el) return;
-  detLimpar("fotos"); GRAF.fotos = [];
-  if (!FOTOS.length) { el.innerHTML = vazioCard("Nenhuma foto encontrada", `Com a pasta da UA vinculada, o painel lê as fotos das pastas Fotos_Produtos, Fotos_Pragas (uma subpasta por praga), Fotos_Iscas, Fotos_Outros e das pastas de cada tratamento.${FOTOS_HEIC ? ` Há ${FOTOS_HEIC} foto(s) em HEIC, formato que o navegador não exibe: exporte como JPG.` : ""}`); return; }
-  const r = fotoResumo(), lista = fotosFiltradas();
-  const subs = [...new Set(FOTOS.filter(f => !fotoFiltro.tipo || f.tipo === fotoFiltro.tipo).map(f => f.sub).filter(Boolean))].sort();
-  const porLocal = {};
-  FOTOS.filter(f => f.tipo === "praga" || f.tipo === "isca").forEach(f => { const l = fotoLocal(f) || "sem posição"; const o = porLocal[l] || (porLocal[l] = {praga: 0, isca: 0}); o[f.tipo]++; });
-  const trat = Object.entries(FOTO_TIPOS).filter(([k, t]) => t.trat && r.porTipo[k]).reduce((a, [k]) => a + r.porTipo[k], 0);
-  if (Object.keys(porLocal).length) detReg("fotos", "fo-local", "Pragas e iscas por local", `<div class="tbl-wrap"><table><thead><tr><th>Local (pela coordenada)</th><th class="n">Fotos de pragas</th><th class="n">Fotos de iscas</th></tr></thead><tbody>
-      ${Object.entries(porLocal).sort((a, b) => b[1].praga - a[1].praga).map(([k, o]) => `<tr><td>${esc(k)}</td><td class="n">${o.praga || "–"}</td><td class="n">${o.isca || "–"}</td></tr>`).join("")}
-    </tbody></table></div><p class="note">O local é estimado pela coordenada da foto sobre o croqui. Dentro de galpões o GPS do celular erra 10 m ou mais: confira no mapa e corrija a posição quando preciso.</p>`);
-  const subsP = Object.entries(r.subs).sort((a, b) => b[1].n30 - a[1].n30 || b[1].n - a[1].n);
-  el.innerHTML = `
-    <p class="sub" style="margin-top:0">${FOTOS.length} foto(s) lidas da pasta. O tipo vem da pasta da foto; a data e a coordenada vêm do arquivo (EXIF) ou do carimbo escrito na foto.${fotoProg.ativo ? ` <b>Lendo data e coordenadas: ${fotoProg.feitas} de ${fotoProg.total}…</b>` : ""}</p>
-    <div class="grid g-kpi">
-      ${kpi(r.pragas30 ? "warn" : "ok", "Pragas (30 dias)", r.pragas30, `${r.porTipo.praga || 0} registro(s) no total`)}
-      ${kpi("ok", "Iscas e armadilhas", r.porTipo.isca || 0, "foto(s)")}
-      ${kpi("ok", "Tratamentos fotografados", trat, "aplicações e expurgos")}
-      ${kpi(r.semPos ? "warn" : "ok", "Fotos sem coordenada", r.semPos, r.semPos ? "posicione pelo mapa" : "todas localizadas")}
-    </div>
-    <div class="grid g-2" style="margin-top:12px">
-      ${gPragasMes()}
-      ${subsP.length ? `<div class="card">${cardH("Pragas por tipo", DETS["fo-local"] ? lk("fo-local", "Por local") : "")}<div class="tbl-wrap" style="border:0"><table><thead><tr><th>Praga (subpasta)</th><th class="n">Fotos</th><th class="n">30 dias</th><th>Último registro</th></tr></thead><tbody>
-        ${subsP.map(([k, s]) => `<tr><td><b>${esc(k)}</b></td><td class="n">${s.n}</td><td class="n">${s.n30 || "–"}</td><td>${fmtD(s.ult)}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
-    </div>
-    <h2>Galeria</h2>
-    <div class="toolbar">
-      <label>Tipo <select id="fgTipo"><option value="">Todos</option>${Object.entries(FOTO_TIPOS).filter(([k]) => r.porTipo[k]).map(([k, t]) => `<option value="${k}"${fotoFiltro.tipo === k ? " selected" : ""}>${t.nome}</option>`).join("")}</select></label>
-      ${subs.length ? `<label>Subpasta <select id="fgSub"><option value="">Todas</option>${subs.map(s => `<option${fotoFiltro.sub === s ? " selected" : ""}>${esc(s)}</option>`).join("")}</select></label>` : ""}
-      <span class="sub" style="margin:0">${lista.length} foto(s)</span>
-    </div>
-    <div class="galeria">${lista.slice(0, fotoFiltro.n).map(f => `<button class="thumb" data-foto="${esc(f.key)}" title="${esc(f.name)}"><img loading="lazy" decoding="async" src="${esc(fotoUrl(f))}" alt="${esc(FOTO_TIPOS[f.tipo].curto + (f.sub ? ": " + f.sub : ""))}">
-      <span class="tg" style="background:${FOTO_TIPOS[f.tipo].cor}">${esc(FOTO_TIPOS[f.tipo].curto)}</span><span class="cap">${fmtD(f.data)}${f.sub ? " · " + esc(f.sub) : ""}</span></button>`).join("")}</div>
-    ${lista.length > fotoFiltro.n ? `<div style="text-align:center;margin-top:10px"><button class="btn" id="fgMais">Mostrar mais ${Math.min(48, lista.length - fotoFiltro.n)}</button></div>` : ""}`;
-  $("#fgTipo").onchange = e => { fotoFiltro = {tipo: e.target.value, sub: "", n: 48}; renderFotos(); };
-  if ($("#fgSub")) $("#fgSub").onchange = e => { fotoFiltro.sub = e.target.value; fotoFiltro.n = 48; renderFotos(); };
-  if ($("#fgMais")) $("#fgMais").onclick = () => { fotoFiltro.n += 48; renderFotos(); };
-  if (currentTab === "fotos") desenharGraficos("fotos");
-}
-
-/* ---------- pessoal e documentos ---------- */
-function renderPessoal() {
-  detLimpar("pessoal"); GRAF.pessoal = [];
-  const cv = v => `<td>${v.real ? fmtD(v.real) : "—"}</td><td>${v.val ? fmtD(v.val) : "—"}</td><td>${badge(v.sev, v.st)}</td>`;
-  const cc = v => `<td>${badge(v.sev, v.st)}${v.val ? `<div class="note" style="margin:0">vence ${fmtD(v.val)}</div>` : ""}</td>`;
-  const apto = (lbl, arr) => `<div class="apto"><span>${lbl}</span><div>${arr.length ? arr.map(n => `<span class="chip">${esc(n)}</span>`).join("") : '<span style="color:var(--crit);font-weight:600">ninguém com capacitação válida</span>'}</div></div>`;
-  const funcs = [...new Set(M.treins.map(t => t.func))];
-  if (M.equipe.length) {
-    detReg("pessoal", "p-equipe", "Equipe de tratamento — tabela completa", `<p class="sub">Validade calculada a partir da data de realização: NR-33 a cada ${M.C.nr33Meses} meses (item 33.6.2 e Anexo III), NR-35 a cada ${M.C.nr35Meses} meses (item 35.4.2.2), ASO a cada ${M.C.asoMeses} meses (ajuste conforme o PCMSO).</p>
-      <div class="tbl-wrap"><table><thead><tr><th rowspan="2">Empregado</th><th colspan="3" style="text-align:center">NR-33 · espaço confinado</th><th colspan="3" style="text-align:center">NR-35 · trabalho em altura</th><th colspan="3" style="text-align:center">ASO</th><th rowspan="2" class="n" style="white-space:normal;min-width:90px">Meses com expurgo no ano</th></tr>
-      <tr><th>Realizado</th><th>Vence</th><th>Situação</th><th>Realizado</th><th>Vence</th><th>Situação</th><th>Realizado</th><th>Vence</th><th>Situação</th></tr></thead><tbody>
-      ${M.equipe.map(e => `<tr><td style="min-width:190px"><b>${esc(e.nome)}</b><div class="note" style="margin:0">${esc(e.funcao || "")}${e.matricula ? " · matr. " + esc(e.matricula) : ""}</div></td>${cv(e.nr33v)}${cv(e.nr35v)}${cv(e.asov)}<td class="n">${e.mesesExp ?? "–"}</td></tr>`).join("")}
-      </tbody></table></div>`, {largo: true, sub: M.fito.mesDepq ? "DEPQ " + mesLabel(M.fito.mesDepq) : ""});
-    M.equipe.forEach((e, i) => detReg("pessoal", "p-e-" + i, e.nome, `<div class="card"><dl class="kv"><dt>Função</dt><dd>${esc(e.funcao || "—")}</dd>${e.matricula ? `<dt>Matrícula</dt><dd>${esc(e.matricula)}</dd>` : ""}<dt>Meses com expurgo no ano</dt><dd>${e.mesesExp ?? "–"}</dd></dl></div>
-      <div class="tbl-wrap" style="margin-top:12px"><table><thead><tr><th>Item</th><th>Realizado</th><th>Vence</th><th>Situação</th></tr></thead><tbody>
-      <tr><td>NR-33 · espaço confinado</td>${cv(e.nr33v)}</tr><tr><td>NR-35 · trabalho em altura</td>${cv(e.nr35v)}</tr><tr><td>ASO</td>${cv(e.asov)}</tr></tbody></table></div>
-      <p class="note">NR-33 a cada ${M.C.nr33Meses} meses, NR-35 a cada ${M.C.nr35Meses} meses e ASO a cada ${M.C.asoMeses} meses, contados da data de realização.</p>`, {rel: false}));
-  }
-  if (M.epis.length) detReg("pessoal", "p-epis", "EPIs informados no DEPQ", `<div class="tbl-wrap"><table><thead><tr><th>EPI</th><th>CA</th><th>Validade do CA</th><th>Situação</th></tr></thead><tbody>
-      ${M.epis.slice().sort((a, b) => (a.dias ?? 9e9) - (b.dias ?? 9e9)).map(e => `<tr><td>${esc(e.nome)}</td><td>${esc(e.ca)}</td><td>${fmtD(e.val)}</td><td>${badge(e.sev, e.st)}</td></tr>`).join("")}
-    </tbody></table></div>`, {sub: `${M.epis.filter(e => e.sev === "crit").length} com CA vencido · ${M.epis.filter(e => e.sev === "warn").length} a vencer`});
-  if (M.docs.length) {
-    detReg("pessoal", "p-docs", "Documentos, licenças e laudos — tabela completa", `<div class="tbl-wrap"><table><thead><tr><th>Documento</th><th>Categoria</th><th>Órgão</th><th>Número</th><th>Validade</th><th>Situação</th><th>Responsável</th><th>Obs.</th></tr></thead><tbody>
-      ${M.docs.map(d => `<tr><td><b>${esc(d.doc)}</b></td><td>${esc(d.cat)}</td><td>${esc(d.org)}</td><td>${esc(d.numero)}</td><td>${fmtD(d.val)}</td><td>${badge(d.sev, d.st)}</td><td>${esc(d.resp)}</td><td>${esc(d.obs)}</td></tr>`).join("")}
-      </tbody></table></div>`, {largo: true});
-    M.docs.forEach((d, i) => detReg("pessoal", "p-d-" + i, d.doc, `<div class="card"><dl class="kv"><dt>Categoria</dt><dd>${esc(d.cat || "—")}</dd><dt>Órgão</dt><dd>${esc(d.org || "—")}</dd><dt>Número</dt><dd>${esc(d.numero || "—")}</dd><dt>Validade</dt><dd>${fmtD(d.val)}</dd><dt>Situação</dt><dd>${badge(d.sev, d.st)}</dd><dt>Responsável</dt><dd>${esc(d.resp || "—")}</dd>${d.obs ? `<dt>Observação</dt><dd style="font-weight:400">${esc(d.obs)}</dd>` : ""}</dl></div>`, {rel: false}));
-  }
-  if (M.treins.length) detReg("pessoal", "p-trein", "Outros treinamentos (planilha)", `<div class="toolbar so-tela"><label>Funcionário <select id="fFunc"><option value="">Todos</option>${funcs.map(f => `<option>${esc(f)}</option>`).join("")}</select></label></div>
-    <div class="tbl-wrap"><table><thead><tr><th>Funcionário</th><th>Função</th><th>Treinamento</th><th>Realização</th><th>Validade</th><th>Situação</th><th>Obs.</th></tr></thead><tbody id="trTb">
-      ${M.treins.map(t => `<tr data-func="${esc(t.func)}"><td><b>${esc(t.func)}</b></td><td>${esc(t.funcao)}</td><td>${esc(t.tr)}</td><td>${fmtD(t.real)}</td><td>${fmtD(t.val)}</td><td>${badge(t.sev, t.st)}</td><td>${esc(t.obs)}</td></tr>`).join("")}</tbody></table></div>`,
-    {largo: true, aoAbrir: corpo => { const s = corpo.querySelector("#fFunc"); if (s) s.onchange = () => corpo.querySelectorAll("#trTb tr").forEach(tr => { tr.hidden = !!s.value && tr.dataset.func !== s.value; }); }});
-  if (!M.equipe.length && !M.treins.length && !M.docs.length && !M.epis.length) { $("#v-pessoal").innerHTML = vazioCard("Nenhum dado de pessoal carregado", "Salve o PDF do DEPQ na pasta DEPQ para acompanhar ASO, NR-33, NR-35 e EPIs da equipe de tratamento. Treinamentos e documentos (AVCB, licenças, ARTs, laudos) entram pelas abas Treinamentos e Documentos da planilha de cadastros."); return; }
-  const epV = M.epis.filter(e => e.sev === "crit").length, epA = M.epis.filter(e => e.sev === "warn").length;
-  const trV = M.treins.filter(t => t.sev === "crit").length;
-  $("#v-pessoal").innerHTML = `
-    <h2>Quem está apto hoje</h2>
-    <div class="card aptos">
-      ${apto("Entrada em silo com trabalho em altura (NR-33 e NR-35)", M.aptos.ambos)}
-      ${apto("Espaço confinado (NR-33)", M.aptos.nr33)}
-      ${apto("Trabalho em altura (NR-35)", M.aptos.nr35)}
-      <p class="note" style="margin:4px 0 0">A entrada em espaço confinado também exige Permissão de Entrada e Trabalho, vigia, ASO com aptidão para a atividade e as demais medidas da NR-33.</p>
-    </div>
-    <section${M.equipe.length ? ' class="so-tela"' : ""}><h2>Equipe de tratamento fitossanitário${M.fito.mesDepq ? ` <span class="h2n">DEPQ ${mesLabel(M.fito.mesDepq)}</span>` : ""}</h2>
-    ${M.equipe.length ? `<div class="tbl-wrap"><table><thead><tr><th>Empregado</th><th>NR-33</th><th>NR-35</th><th>ASO</th><th></th></tr></thead><tbody>
-      ${M.equipe.map((e, i) => `<tr${trDet("p-e-" + i)}><td><b>${esc(e.nome)}</b><div class="note" style="margin:0">${esc(e.funcao || "")}</div></td>${cc(e.nr33v)}${cc(e.nr35v)}${cc(e.asov)}${tdChev}</tr>`).join("")}
-    </tbody></table></div>` : `<div class="empty">Nenhum DEPQ carregado. Salve o PDF do DEPQ na pasta DEPQ para acompanhar ASO, NR-33, NR-35 e EPIs da equipe.</div>`}</section>
-    <section${M.docs.length ? ' class="so-tela"' : ""}><h2>Documentos, licenças e laudos</h2>
-    ${M.docs.length ? `<div class="tbl-wrap"><table><thead><tr><th>Documento</th><th>Número</th><th>Validade</th><th>Situação</th><th></th></tr></thead><tbody>
-      ${M.docs.map((d, i) => `<tr${trDet("p-d-" + i)}><td><b>${esc(d.doc)}</b><div class="note" style="margin:0">${esc([d.cat, d.org].filter(Boolean).join(" · "))}</div></td><td>${esc(d.numero || "—")}</td><td>${fmtD(d.val)}</td><td>${badge(d.sev, d.st)}</td>${tdChev}</tr>`).join("")}
-    </tbody></table></div>` : `<div class="empty">Nenhum documento cadastrado. Use a aba Documentos da planilha de cadastros (AVCB, licença ambiental, ARTs, laudos, contratos).</div>`}</section>
-    ${ldLista("Mais informações", [
-      DETS["p-epis"] ? ldItem("p-epis", "EPIs informados no DEPQ", M.epis.length, epV ? `${epV} com CA vencido` : epA ? `${epA} a vencer` : "todos com CA válido", epV ? "crit" : epA ? "warn" : "") : "",
-      DETS["p-trein"] ? ldItem("p-trein", "Outros treinamentos", M.treins.length, trV ? `${trV} vencido(s)` : "aba Treinamentos da planilha", trV ? "crit" : "") : "",
-      DETS["p-equipe"] ? ldItem("p-equipe", "Equipe — datas de realização e vencimento", M.equipe.length, "tabela completa do DEPQ") : "",
-      DETS["p-docs"] ? ldItem("p-docs", "Documentos — tabela completa", M.docs.length, "categoria, órgão, responsável e observações") : ""])}`;
-}
-
-/* ---------- manutenção e pendências ---------- */
-function gPend() {
-  const ab = M.pends.filter(p => p.aberta); if (!ab.length) return "";
-  const rs = [["alto", "Alto"], ["medio", "Médio"], ["baixo", "Baixo"]], q = (r, atr) => ab.filter(p => norm(p.risco) === r && (atr ? p.atraso > 0 : !(p.atraso > 0))).length;
-  return grafCard("manut", "gPend", "Pendências abertas por risco", "Prazo vencido e dentro do prazo.", 170,
-    c => ({type: "bar", data: {labels: rs.map(r => r[1]), datasets: [{label: "Prazo vencido", data: rs.map(([r]) => q(r, true)), backgroundColor: c.crit}, {label: "No prazo", data: rs.map(([r]) => q(r, false)), backgroundColor: c.s1}]}, options: gOpts(c, {horiz: true, stacked: true, inteiro: true})}));
-}
-function gManut() {
-  if (!M.mans.length) return "";
-  const st = [["ok", "Em dia"], ["warn", "Vence em breve"], ["crit", "Atrasada"]];
-  const n = s => M.mans.filter(m => m.sev === s || (s === "ok" && !["warn", "crit"].includes(m.sev))).length;
-  return grafCard("manut", "gManut", "Plano de manutenção por situação", `${M.mans.length} item(ns) no plano.`, 150,
-    c => ({type: "bar", data: {labels: ["Plano"], datasets: st.map(([s, l], i) => ({label: l, data: [n(s)], backgroundColor: [c.s3, c.warn, c.crit][i]}))}, options: (o => { o.scales.y.display = false; return o; })(gOpts(c, {horiz: true, stacked: true, inteiro: true}))}));
-}
-function renderManut() {
-  detLimpar("manut"); GRAF.manut = [];
-  const ab = M.pends.filter(p => p.aberta), by = r => ab.filter(p => norm(p.risco) === r).length;
-  const risco = p => badge(/alto/i.test(p.risco) ? "crit" : /m[eé]dio/i.test(p.risco) ? "warn" : "info", p.risco);
-  if (M.mans.length) detReg("manut", "m-plano", "Plano de manutenção preventiva — tabela completa", `<p class="sub">Próxima data = última execução + periodicidade. Dados da aba Manutenção da planilha de cadastros.</p>
-    <div class="tbl-wrap"><table><thead><tr><th>Equipamento</th><th>Local</th><th>Serviço</th><th class="n">Periodicidade (d)</th><th>Última</th><th>Próxima</th><th>Situação</th><th>Responsável</th></tr></thead><tbody>
-      ${M.mans.map(m => `<tr><td><b>${esc(m.eq)}</b></td><td>${esc(m.local)}</td><td>${esc(m.serv)}</td><td class="n">${m.per ?? ""}</td><td>${fmtD(m.ult)}</td><td>${fmtD(m.prox)}</td><td>${badge(m.sev, m.st)}</td><td>${esc(m.resp)}</td></tr>`).join("")}
-    </tbody></table></div>`, {largo: true});
-  if (M.pends.length) detReg("manut", "m-pend", "Pendências e não conformidades — tabela completa", `<div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Setor</th><th>Descrição</th><th>Risco</th><th>Ação corretiva</th><th>Responsável</th><th>Prazo</th><th>Status</th></tr></thead><tbody>
-    ${M.pends.map(p => `<tr><td>${esc(p.id)}</td><td>${esc(p.setor)}</td><td><b>${esc(p.desc)}</b><div class="note" style="margin:2px 0 0">Aberta em ${fmtD(p.ab)}</div></td><td>${risco(p)}</td><td>${esc(p.acao)}</td><td>${esc(p.resp)}</td><td>${fmtD(p.prazo)}${p.atraso > 0 ? `<div style="color:var(--crit);font-size:12px">vencido há ${p.atraso} d</div>` : ""}</td><td>${p.aberta ? esc(p.status) : badge("ok", p.status)}</td></tr>`).join("")}</tbody></table></div>`, {largo: true});
-  M.pends.forEach((p, i) => detReg("manut", "m-p-" + i, `${p.id ? p.id + " · " : ""}${p.desc}`, `<div class="card"><dl class="kv">
-      <dt>Setor</dt><dd>${esc(p.setor || "—")}</dd><dt>Risco</dt><dd>${risco(p)}</dd><dt>Aberta em</dt><dd>${fmtD(p.ab)}</dd>
-      <dt>Prazo</dt><dd>${fmtD(p.prazo)}${p.atraso > 0 ? ` <span style="color:var(--crit)">· vencido há ${p.atraso} dias</span>` : ""}</dd><dt>Responsável</dt><dd>${esc(p.resp || "—")}</dd><dt>Status</dt><dd>${esc(p.status || "—")}</dd></dl></div>
-      ${p.acao ? `<h2>Ação corretiva</h2><p style="margin:0">${esc(p.acao)}</p>` : ""}`, {rel: false}));
-  M.mans.forEach((m, i) => detReg("manut", "m-m-" + i, `${m.eq} — ${m.serv}`, `<div class="card"><dl class="kv"><dt>Local</dt><dd>${esc(m.local || "—")}</dd><dt>Periodicidade</dt><dd>${m.per != null ? m.per + " dias" : "—"}</dd><dt>Última execução</dt><dd>${fmtD(m.ult)}</dd><dt>Próxima</dt><dd>${fmtD(m.prox)}</dd><dt>Situação</dt><dd>${badge(m.sev, m.st)}</dd><dt>Responsável</dt><dd>${esc(m.resp || "—")}</dd></dl></div>`, {rel: false}));
-  if (!M.pends.length && !M.mans.length) { $("#v-manut").innerHTML = vazioCard("Nenhuma pendência nem manutenção cadastrada", "Registre as não conformidades na aba Pendências e o plano de manutenção preventiva na aba Manutenção da planilha de cadastros."); return; }
-  const graf = gPend() + gManut();
-  $("#v-manut").innerHTML = `
-    ${graf ? `<div class="grid g-2">${graf}</div>` : ""}
-    <section${M.pends.length ? ' class="so-tela"' : ""}><h2>Pendências e não conformidades</h2>
-    <p class="sub">${ab.length} aberta(s): ${by("alto")} de risco alto, ${by("medio")} médio, ${by("baixo")} baixo · ${ab.filter(p => p.atraso > 0).length} com prazo vencido. Clique na linha para ver a ação corretiva.</p>
-    <div class="toolbar"><label><input type="checkbox" id="fConc"> Mostrar concluídas e canceladas</label></div>
-    <div class="tbl-wrap" id="pTbl"></div></section>
-    <section${M.mans.length ? ' class="so-tela"' : ""}><h2>Plano de manutenção preventiva</h2>
-    <div class="tbl-wrap"><table><thead><tr><th>Equipamento</th><th>Serviço</th><th>Próxima</th><th>Situação</th><th></th></tr></thead><tbody>
-      ${M.mans.map((m, i) => `<tr${trDet("m-m-" + i)}><td><b>${esc(m.eq)}</b><div class="note" style="margin:0">${esc(m.local || "")}</div></td><td>${esc(m.serv)}</td><td>${fmtD(m.prox)}</td><td>${badge(m.sev, m.st)}</td>${tdChev}</tr>`).join("") || vazioTxt(5, "Nenhum item cadastrado na planilha de cadastros.")}
-    </tbody></table></div></section>
-    ${ldLista("Tabelas completas", [DETS["m-pend"] ? ldItem("m-pend", "Pendências e não conformidades", M.pends.length, "todas as colunas, incluindo concluídas") : "", DETS["m-plano"] ? ldItem("m-plano", "Plano de manutenção preventiva", M.mans.length, "periodicidade, última execução e responsável") : ""])}`;
-  const draw = () => { const all = $("#fConc").checked; $("#pTbl").innerHTML = `<table><thead><tr><th>Descrição</th><th>Risco</th><th>Prazo</th><th>Status</th><th></th></tr></thead><tbody>
-    ${M.pends.map((p, i) => ({p, i})).filter(({p}) => all || p.aberta).map(({p, i}) => `<tr${trDet("m-p-" + i)}><td><b>${esc(p.desc)}</b><div class="note" style="margin:0">${esc([p.id, p.setor].filter(Boolean).join(" · "))}</div></td><td>${risco(p)}</td><td>${fmtD(p.prazo)}${p.atraso > 0 ? `<div style="color:var(--crit);font-size:12px">vencido há ${p.atraso} d</div>` : ""}</td><td>${p.aberta ? esc(p.status) : badge("ok", p.status)}</td>${tdChev}</tr>`).join("") || vazioTxt(5, "Nenhuma pendência registrada na planilha de cadastros.")}</tbody></table>`; };
-  $("#fConc").onchange = draw; draw();
-  if (currentTab === "manut") desenharGraficos("manut");
-}
+Object.entries(ABA_DE).forEach(([nm, aba]) => {
+  const f = window[nm]; if (typeof f !== "function") return;
+  window[nm] = function () { const r = f.apply(this, arguments); try { inserirGraficos(aba); if (currentTab === aba) desenharGraficos(aba); } catch (e) { console.warn(e); } return r; };
+});
 
 /* ---------- visual mais limpo: notas longas ficam recolhidas em "Observações" ---------- */
 function arrumarVista(v) {
   if (!v || v.id === "v-mapa") return;
-  const notas = [...v.querySelectorAll("p.note, div.note")].filter(n => !n.closest("details, .rel, .card.silo, .kpi, td, .legend, .graf, .aptos, .heat-card, .card") && n.textContent.trim().length > 170);
+  const notas = [...v.querySelectorAll("p.note, div.note")].filter(n => !n.closest("details, .rel, .card.silo, .kpi, td, .legend, .graf-bloco") && n.textContent.trim().length > 110);
   const grupos = [];
   notas.forEach(n => { const g = grupos[grupos.length - 1]; if (g && g[g.length - 1].nextElementSibling === n) g.push(n); else grupos.push([n]); });
   grupos.forEach(g => { const d = document.createElement("details"); d.className = "nt"; d.innerHTML = `<summary>Observações</summary>`; g[0].before(d); g.forEach(n => d.appendChild(n)); });
