@@ -1158,7 +1158,7 @@ function buildModel() {
     tolVer: cfg("tolerancianaverificacaocomreferenciac", 2), exclDescal: !/^n/i.test(String(cfg("excluirsensoresdescalibradosdasmedias", "Sim"))),
     prazoRep: cfg("prazodereparoesperadodias", 15),
     nr33Meses: cfg("validadedanr33meses", 12), nr35Meses: cfg("validadedanr35meses", 24), asoMeses: cfg("validadedoasomeses", 12),
-    avisoInset: cfg("avisodevalidadedeinseticidadias", 120), umidMax: cfg("umidademaximarecomendada", 14),
+    avisoInset: cfg("avisodevalidadedeinseticidadias", 120), margemPedido: cfg(norm("Margem de segurança do pedido de inseticidas (%)"), 20), umidMax: cfg("umidademaximarecomendada", 14),
     /* capacidade dos silos: nominal (cilindro cheio e nivelado) corrigida pelo cone formado pelos grãos no topo */
     capNominal: cfg(norm("Capacidade nominal do silo (t)"), null), altSilo: cfg(norm("Altura do cilindro do silo (m)"), 17.92), diamSilo: cfg(norm("Diâmetro interno do silo (m)"), null),
     densGrao: cfg(norm("Massa específica do grão (t/m³)"), 0.75), angRepouso: cfg(norm("Ângulo de repouso do grão (°)"), 35),
@@ -1458,6 +1458,7 @@ function buildModel() {
     const ds = expurgos.filter(e => e.silos.includes(S.n)).map(e => e.d).sort((a, b) => b - a);
     S.fito = {ultExp: ds[0] || null, diasExp: ds[0] ? daysBetween(ds[0], NOW) : null, semExp: !!(dof && dof.semExpurgo.includes(S.n)), carAte: null, carTxt: null};
   });
+  const insetBase = n => { const t = String(n || "").replace(/\s+/g, " ").trim(), m = t.match(/^(.+?)\s*\(([^)]*)\)?\s*$/); return m ? {nome: m[1].trim(), apres: m[2].trim()} : {nome: t, apres: ""}; };
   const fito = {dof, depq, mesDof: dof ? dof.mes : null, mesDepq: depq ? depq.mes : null, aplic: [], inset: [], obs: dof ? dof.obs : [], pragas: dof ? dof.pragas : [], alvos: [], detector: depq ? depq.detector : null, operacoes: depq ? depq.operacoes : [], estoqueConv: [], totalConv: null, textoGranel: ""};
   if (dof) {
     dof.secoes.forEach(sec => {
@@ -1488,7 +1489,7 @@ function buildModel() {
       const val = i.validade ? fimDoMes(i.validade) : null, dias = val ? daysBetween(NOW, val) : null;
       let sev = "ok", st = "Válido";
       if (dias != null && dias < 0) { sev = (i.saldo || 0) > 0 ? "crit" : "info"; st = `Vencido há ${-dias} d`; } else if (dias != null && dias <= C.avisoInset) { sev = (i.saldo || 0) > 0 ? "warn" : "info"; st = `Vence em ${dias} d`; }
-      fito.inset.push({...i, val, dias, sev, st});
+      const bi = insetBase(i.nome); fito.inset.push({...i, nome: bi.nome, apres: bi.apres, val, dias, sev, st});
       if (sev === "crit") addA("crit", "Tratamentos", `${i.nome}: produto vencido com saldo de ${fmtN(i.saldo)} ${i.un}`, "Não aplicar. Segregar, identificar e providenciar a destinação conforme a Lei 14.785/2023 e orientação do fabricante.", "fito");
       else if (sev === "warn") addA("warn", "Tratamentos", `${i.nome}: validade em ${mesLabel(i.validade)} (${dias} dias) com saldo de ${fmtN(i.saldo)} ${i.un}`, "Priorizar o uso deste lote (primeiro que vence, primeiro que sai) e planejar a reposição.", "fito");
     });
@@ -1501,6 +1502,40 @@ function buildModel() {
     const vaziosCitados = [...citados].filter(n => siloDe["Silo " + n] && siloDe["Silo " + n].vazio);
     if (vaziosCitados.length) addA("warn", "Estoque", `DOF ${mesLabel(dof.mes)} cita produto no(s) silo(s) ${vaziosCitados.join(", ")}, mas a planilha de ocupação indica 0%`, "Conferir se houve transilagem ou saída depois do DOF, ou atualizar a planilha de ocupação.", "silos");
   }
+  dofs.concat(depqs).filter(d => d.dup && d.dup.length).forEach(d => addA("warn", "Tratamentos", `${d === dof || dofs.includes(d) ? "DOF" : "DEPQ"} ${mesLabel(d.mes)}: ${d.dup.length + 1} arquivos do mesmo mês na pasta`, `O painel usou o salvo por último (${d.file}) e desconsiderou: ${d.dup.join(", ")}. Retire da pasta a versão antiga para não haver dúvida sobre qual vale.`, "fito"));
+  /* inseticidas: saldo e consumo mês a mês (todos os DOFs carregados) e base para o pedido do ano seguinte */
+  const insMap = {};
+  dofs.forEach(d => { if (!d.mes) return; const mk = mesKey(d.mes);
+    (d.inset || []).forEach(i => {
+      const b = insetBase(i.nome), k = i.forma + "|" + norm(b.nome).replace(/[^a-z0-9]/g, "");
+      const p = insMap[k] || (insMap[k] = {k, nome: b.nome, apres: [], forma: i.forma, un: i.un, meses: {}});
+      if (b.apres && !p.apres.includes(b.apres)) p.apres.push(b.apres);
+      const r = p.meses[mk] || (p.meses[mk] = {mes: d.mes, ant: 0, ent: 0, cons: 0, transf: 0, saldo: 0, lotes: []});
+      ["ant", "ent", "cons", "transf", "saldo"].forEach(c => { r[c] += i[c] || 0; }); r.lotes.push({...i, nome: b.nome});
+    }); });
+  const refAno = dof && dof.mes ? dof.mes.y : NOW.getFullYear(), ultMesDof = dof && dof.mes ? dof.mes : mesDe(NOW);
+  const mesesAno = [...new Set(dofs.filter(d => d.mes && d.mes.y === refAno).map(d => d.mes.m))].sort((a, b) => a - b);
+  const margem = (num(C.margemPedido) ?? 20) / 100;
+  fito.consumo = {ano: refAno, meses: mesesAno, margem: margem * 100, ultMes: ultMesDof, prods: Object.values(insMap).map(p => {
+    const ks = Object.keys(p.meses).sort(), ult = p.meses[ks[ks.length - 1]], doAno = ks.filter(k => p.meses[k].mes.y === refAno).map(k => p.meses[k]);
+    const noUltDof = mesKey(ult.mes) === mesKey(ultMesDof);
+    const consAno = doAno.reduce((t, r) => t + r.cons, 0), entAno = doAno.reduce((t, r) => t + r.ent, 0);
+    const media = mesesAno.length ? consAno / mesesAno.length : 0, necess = media * 12 * (1 + margem);
+    /* simulação FEFO: consome a média mensal até dezembro e a necessidade do ano seguinte, sempre do lote que vence primeiro */
+    const lotes = ult.lotes.filter(l => l.saldo > 0).map(l => ({s: l.saldo, v: l.validade ? fimDoMes(l.validade) : null, l})).sort((a, b) => (a.v || Infinity) - (b.v || Infinity));
+    let cobre = 0, y = ult.mes.y, m = ult.mes.m;
+    while (y < refAno + 1 || (y === refAno + 1 && m < 12)) {
+      m++; if (m > 12) { m = 1; y++; }
+      let falta = y > refAno ? media * (1 + margem) : media; const ini = new Date(y, m - 1, 1);
+      for (const L of lotes) { if (falta <= 0) break; if (L.v && L.v < ini) continue; const q = Math.min(L.s, falta); L.s -= q; falta -= q; if (y > refAno) cobre += q; }
+    }
+    const fimProx = new Date(refAno + 1, 11, 31), perde = lotes.filter(L => L.v && L.v < fimProx).reduce((t, L) => t + L.s, 0), sobra = lotes.filter(L => !L.v || L.v >= fimProx).reduce((t, L) => t + L.s, 0);
+    const pedido = media > 0 ? Math.max(0, necess - cobre) : 0;
+    if (perde > 0.05 && media > 0) addA("warn", "Tratamentos", `${p.nome}: ${fmtN(perde)} ${p.un} devem vencer sem uso até o fim de ${refAno + 1}`, "Pelo ritmo de consumo registrado nos DOFs, parte do saldo vence antes de ser usada. Avaliar remanejamento para outra UA (transferência) antes do vencimento.", "fito");
+    return {...p, ult, noUltDof, saldo: noUltDof ? ult.saldo : 0, consAno, entAno, media, proj: media * 12, necess, cobre, perde, sobra, pedido, lotesUlt: ult.lotes,
+      cobertura: media > 0 && noUltDof ? ult.saldo / media : null};
+  }).filter(p => p.consAno > 0 || p.saldo > 0 || p.noUltDof).sort((a, b) => a.forma.localeCompare(b.forma) || a.nome.localeCompare(b.nome))};
+
   /* expurgos: último (data exata do DOF, ou mês do DEPQ) e próximo previsto (DEPQ) */
   const alvoMap = {};
   const alvoDe = nome => { const k = norm(nome).replace(/armazenad[oa]s?|granel|ensacad[oa]s?/g, ""); return alvoMap[k] || (alvoMap[k] = {alvo: nome, k, ult: null, ultMes: null, ultTxt: null, prox: null, proxTxt: null}); };
@@ -2073,6 +2108,37 @@ function drawEstChart() {
 }
 
 /* ---------- tratamentos (DOF e DEPQ) ---------- */
+/* inseticidas: saldo, consumo mês a mês e base para o pedido do ano seguinte */
+function insetHTML(F) {
+  const Q = F.consumo, P = Q ? Q.prods : [];
+  if (!P.length && !F.inset.length) return `<h2>Inseticidas: estoque e consumo</h2><div class="empty">Sem movimentação de inseticidas nos DOFs carregados.</div>`;
+  const q = (v, un, d = 1) => v == null ? "–" : `${fmtN(v, d)} ${un}`, prox = Q.ano + 1, nM = Q.meses.length;
+  const falt = [...Array(12).keys()].map(k => k + 1).filter(m => !Q.meses.includes(m) && (Q.ano < Q.ultMes.y || m <= Q.ultMes.m));
+  const cel = (p, m, c) => { const r = p.meses[`${Q.ano}-${String(m).padStart(2, "0")}`]; if (r) return fmtN(r[c]); return Q.meses.includes(m) ? "0,0" : `<span class="note">·</span>`; };
+  const linhas = p => { const sub = [["cons", "Consumo"], ...(p.entAno > 0 ? [["ent", "Entrada"]] : []), ["saldo", "Saldo no fim do mês"]];
+    return sub.map(([c, lbl], k) => `<tr${k === 0 ? ` style="border-top:2px solid var(--border)"` : ""}>${k === 0 ? `<td rowspan="${sub.length}"><b>${esc(p.nome)}</b><div class="note" style="margin:0">${p.un}</div></td>` : ""}<td class="note" style="white-space:nowrap">${lbl}</td>
+      ${[...Array(12).keys()].map(i => `<td class="n"${c === "cons" ? ` style="font-weight:650"` : ""}>${cel(p, i + 1, c)}</td>`).join("")}<td class="n"><b>${c === "cons" ? fmtN(p.consAno) : c === "ent" ? fmtN(p.entAno) : p.noUltDof ? fmtN(p.saldo) : "–"}</b></td></tr>`).join(""); };
+  return `<h2>Inseticidas: estoque, consumo e pedido para ${prox}</h2>
+    <p class="sub">Somatório dos lotes de cada produto em todos os DOFs carregados (itens 26 a 42). Ano de referência: ${Q.ano}, com DOF de ${nM} ${nM === 1 ? "mês" : "meses"} (${Q.meses.map(m => MESES_ABR[m - 1]).join(", ") || "nenhum"}).</p>
+    ${falt.length ? `<div class="al warn" style="margin-bottom:10px"><div>⚠️</div><div><div class="t">Faltam os DOFs de ${falt.map(m => MESES_ABR[m - 1]).join(", ")}/${Q.ano}</div></div><div class="r">A média mensal usa só os meses carregados. Salve os DOFs que faltam na pasta DOF para que o consumo do ano e a sugestão de pedido fiquem completos.</div></div>` : ""}
+    <div class="tbl-wrap" id="insResumo"><table><thead><tr><th>Produto</th><th class="n">Saldo atual</th><th class="n">Consumo em ${Q.ano}</th><th class="n">Média mensal</th><th class="n">Duração do saldo</th><th class="n">Necessidade ${prox}</th><th class="n">Coberto pelo saldo</th><th class="n">Sugestão de pedido</th></tr></thead><tbody>
+      ${P.map(p => `<tr><td><b>${esc(p.nome)}</b><div class="note" style="margin:0">${esc(p.forma)}${p.apres.length ? " · " + esc(p.apres.join("; ")) : ""}</div></td>
+        <td class="n"><b>${q(p.saldo, p.un)}</b></td><td class="n">${q(p.consAno, p.un)}</td><td class="n">${q(p.media, p.un, 2)}</td>
+        <td class="n">${p.cobertura != null ? (p.cobertura >= 24 ? "> 2 anos" : fmtN(p.cobertura, 1) + " meses") : p.media > 0 ? "esgotado" : "sem consumo"}</td>
+        <td class="n">${p.media > 0 ? q(p.necess, p.un) : "–"}</td><td class="n">${p.media > 0 ? q(p.cobre, p.un) : "–"}${p.perde > 0.05 ? `<div class="note" style="margin:0;color:var(--warn)">${q(p.perde, p.un)} vencem sem uso</div>` : ""}</td>
+        <td class="n">${p.media > 0 ? (p.pedido > 0.05 ? badge("warn", q(p.pedido, p.un)) : badge("ok", "não precisa")) : `<span class="note">sem base</span>`}</td></tr>`).join("") || vazioTxt(8, "Sem movimentação de inseticidas nos DOFs carregados.")}
+    </tbody></table></div>
+    <p class="note">Como o painel calcula: média mensal = consumo do ano ÷ meses com DOF carregado; necessidade de ${prox} = média × 12 + margem de segurança de ${fmtN(Q.margem, 0)}% (parâmetro "Margem de segurança do pedido de inseticidas (%)" na planilha de cadastros). O saldo atual é consumido mês a mês até dezembro de ${prox}, sempre do lote que vence primeiro; o que estiver vencido não conta. Sugestão de pedido = necessidade − parte da necessidade coberta pelo saldo. É uma estimativa pelo histórico: ajuste conforme o estoque previsto de grãos para ${prox}, o calendário de expurgos e o receituário agronômico.</p>
+    <h2>Consumo e saldo mês a mês — ${Q.ano}</h2>
+    <div class="tbl-wrap"><table class="mensal"><thead><tr><th>Produto</th><th></th>${MESES_ABR.map(m => `<th class="n">${m}</th>`).join("")}<th class="n">Ano</th></tr></thead><tbody>
+      ${P.map(linhas).join("")}
+    </tbody></table></div>
+    <p class="note">"·" = mês sem DOF carregado; "0,0" = DOF carregado sem movimento do produto. Na coluna Ano: consumo e entradas somados e o saldo atual.</p>
+    <h2>Lotes em estoque — DOF ${mesLabel(F.mesDof)}</h2>
+    <div class="tbl-wrap"><table><thead><tr><th>Produto</th><th>Forma</th><th class="n">Saldo anterior</th><th class="n">Entrada</th><th class="n">Consumo</th><th class="n">Saldo</th><th>Validade</th><th>Situação</th><th>Contrato</th></tr></thead><tbody>
+      ${F.inset.map(i => `<tr><td><b>${esc(i.nome)}</b>${i.apres ? `<div class="note" style="margin:0">${esc(i.apres)}</div>` : ""}</td><td>${i.forma}</td><td class="n">${fmtN(i.ant)} ${i.un}</td><td class="n">${fmtN(i.ent)} ${i.un}</td><td class="n">${fmtN(i.cons)} ${i.un}</td><td class="n"><b>${fmtN(i.saldo)} ${i.un}</b></td><td>${i.validade ? mesLabel(i.validade) : "—"}</td><td>${badge(i.sev, i.st)}</td><td>${esc(i.contrato || "—")}</td></tr>`).join("") || vazioTxt(9, "Sem movimentação de inseticidas no DOF.")}
+    </tbody></table></div>`;
+}
 function renderFito() {
   const F = M.fito;
   if (!F.dof && !F.depq && !M.trats.length) { $("#v-fito").innerHTML = `<h2>Tratamentos fitossanitários</h2><div class="empty">Nenhum DOF ou DEPQ carregado. Salve os PDFs gerados no SEI nas pastas DOF e DEPQ.</div>`; return; }
@@ -2097,10 +2163,7 @@ function renderFito() {
       ${F.estoqueConv.map(e => `<tr><td>${esc(e.produto)}</td><td class="n">${fmtN(e.ant / 1000, 3)}</td><td class="n">${fmtN(e.atual / 1000, 3)}</td><td class="n">${e.exp ? "<b>" + fmtN(e.exp / 1000, 3) + "</b>" : "–"}</td><td class="n">${fmtN(e.nexp / 1000, 3)}</td></tr>`).join("")}
     </tbody></table></div>` : ""}
     ${F.pragas.length ? `<h2>Pragas informadas no DOF (granel)</h2><div class="card">${F.pragas.map(p => `<span class="chip">${esc(p)}</span>`).join(" ")}</div>` : ""}
-    <h2>Estoque de inseticidas</h2>
-    <div class="tbl-wrap"><table><thead><tr><th>Produto</th><th>Forma</th><th class="n">Saldo anterior</th><th class="n">Consumo</th><th class="n">Saldo</th><th>Validade</th><th>Situação</th><th>Contrato</th></tr></thead><tbody>
-      ${F.inset.map(i => `<tr><td><b>${esc(i.nome)}</b></td><td>${i.forma}</td><td class="n">${fmtN(i.ant)} ${i.un}</td><td class="n">${fmtN(i.cons)} ${i.un}</td><td class="n"><b>${fmtN(i.saldo)} ${i.un}</b></td><td>${i.validade ? mesLabel(i.validade) : "—"}</td><td>${badge(i.sev, i.st)}</td><td>${esc(i.contrato || "—")}</td></tr>`).join("") || vazioTxt(8, "Sem movimentação de inseticidas no DOF.")}
-    </tbody></table></div>
+    ${insetHTML(F)}
     ${F.obs.length ? `<h2>Observações do DOF</h2><div class="card"><ul class="obs">${F.obs.map(o => `<li><span class="note">${esc(o.secao)}</span> ${esc(o.texto)}</li>`).join("")}</ul></div>` : ""}
     ${F.operacoes.length ? `<h2>Operações informadas no DEPQ ${mesLabel(F.mesDepq)}</h2><div class="tbl-wrap"><table><thead><tr><th>Operação</th><th>Quantidades</th></tr></thead><tbody>${F.operacoes.map(o => `<tr><td>${esc(o.desc)}</td><td>${esc(o.quant || "—")}</td></tr>`).join("")}</tbody></table></div>` : ""}
     ${M.trats.length ? `<h2>Tratamentos registrados na planilha (datas exatas)</h2><div class="tbl-wrap"><table><thead><tr><th>Data/hora</th><th>Tipo</th><th>Local/Lote</th><th>Produto</th><th>Reentrada</th><th>Fim da carência</th><th>Situação</th><th>Verificações</th></tr></thead><tbody>
@@ -3117,6 +3180,7 @@ function resumoDe(tab) {
     if (F.aplic.length) R.push(`Aplicações no DOF ${mesLabel(F.mesDof)}: ${F.aplic.map(a => `${a.nome} (${a.forma.toLowerCase()}, ${a.quant})`).join("; ")}.`);
     const car = M.silos.filter(s => s.fito.carAte && NOW < s.fito.carAte); if (car.length) R.push(`Em carência: ${car.map(s => `${s.code} até ${fmtD(s.fito.carAte)}`).join(", ")}.`);
     F.inset.filter(i => i.sev !== "ok").forEach(i => R.push(`${i.nome}: ${i.st.toLowerCase()} (saldo ${fmtN(i.saldo)} ${i.un}).`));
+    if (F.consumo) F.consumo.prods.forEach(p => R.push(`${p.nome}: saldo ${fmtN(p.saldo)} ${p.un}; consumo em ${F.consumo.ano} de ${fmtN(p.consAno)} ${p.un} (${F.consumo.meses.length} ${F.consumo.meses.length === 1 ? "mês" : "meses"} com DOF)${p.media > 0 ? `; sugestão de pedido para ${F.consumo.ano + 1}: ${p.pedido > 0.05 ? fmtN(p.pedido) + " " + p.un : "não precisa"}` : ""}.`));
     if (F.detector) R.push(`Detector de fosfina (DEPQ, item 32): ${F.detector.sim ? "Sim" : "Não"}${F.detector.obs ? " — " + F.detector.obs : ""}. Liberação da área com PH3 abaixo de ${fmtN(F.ph3, 2)} ppm (${F.ph3Fonte}).`);
   } else if (tab === "qualidade") {
     if (!M.certs.length) R.push("Nenhum certificado de classificação carregado.");
@@ -3234,6 +3298,13 @@ function demoDados() {
       {forma: "Líquido", un: "L", nome: "K-OBIOL 25 EC", ant: 22, ent: 0, cons: 1.8, transf: 0, saldo: 20.2, validade: val(2), contrato: "07/" + (hoje.getFullYear() - 2)}],
     obs: [{secao: "Convencional", texto: `Realizado expurgo da farinha de mandioca no dia ${fmtD(dia(40))}.`}, {secao: "Granel", texto: `Realizado expurgo nos silos 1, 2 e 6 no dia ${fmtD(dia(75))}.`}],
     expurgos: [{alvo: "farinha de mandioca", silos: [], datas: [iso(dia(40))]}, {alvo: "silos 1, 2 e 6", silos: [1, 2, 6], datas: [iso(dia(75))]}]});
+  /* DOFs dos meses anteriores (só a movimentação de inseticidas), para o histórico de consumo */
+  {let sF = 120, sK = 22; const cF = [0.6, 0, 0.8, 0.5, 0, 0.9], cK = [1.5, 2.1, 0, 1.2, 1.8, 0];
+    for (let k = 2; k <= 7; k++) { const m = mesAnt(k), f = cF[k - 2], kk = cK[k - 2];
+      D.dof.push({file: `exemplo_DOF_${mesKey(m)}.pdf`, mes: m, pragas: [], semExpurgo: [], correia: null, secoes: [], obs: [], expurgos: [],
+        inset: [{forma: "Sólido", un: "kg", nome: "FOSFETO DE ALUMINIO (exemplo)", ant: +(sF + f).toFixed(2), ent: 0, cons: f, transf: 0, saldo: sF, validade: val(30), contrato: "01/" + (hoje.getFullYear() - 1)},
+          {forma: "Líquido", un: "L", nome: "K-OBIOL 25 EC", ant: +(sK + kk - (k === 5 ? 20 : 0)).toFixed(2), ent: k === 5 ? 20 : 0, cons: kk, transf: 0, saldo: sK, validade: val(2), contrato: "07/" + (hoje.getFullYear() - 2)}]});
+      sF = +(sF + f).toFixed(2); sK = +(sK + kk - (k === 5 ? 20 : 0)).toFixed(2); } }
   const mNow = mesDe(hoje), mProx = val(1);
   D.depq.push({file: "exemplo_DEPQ.pdf", mes: mDof,
     equipe: [{nome: "Empregado A (fictício)", matricula: "00001", funcao: "Auxiliar de Armazenagem", aso: iso(dia(110)), asoRes: "Apto", nr33: {sim: true, data: iso(dia(200))}, nr35: {sim: true, data: iso(dia(800))}, mesesExp: 3},
@@ -3341,8 +3412,10 @@ function juntar(D, r, e) {
       if (k < 0) D.estoque.push(d); else if ((D.estoque[k].emitido || "") <= (d.emitido || "")) D.estoque[k] = d;
     } else sub(D.estoque, x => !x.porArmazem && x.de === d.de && x.ate === d.ate);
   }
-  else if (r.tipo === "dof") sub(D.dof, x => mesKey(x.mes) === mesKey(d.mes));
-  else if (r.tipo === "depq") sub(D.depq, x => mesKey(x.mes) === mesKey(d.mes));
+  else if (r.tipo === "dof" || r.tipo === "depq") {   /* dois arquivos do mesmo mês: vale o salvo por último */
+    const arr = r.tipo === "dof" ? D.dof : D.depq, k = arr.findIndex(x => mesKey(x.mes) === mesKey(d.mes)), o = {...d, _mod: (e.file && e.file.lastModified) || 0, dup: []};
+    if (k < 0) arr.push(o); else if ((arr[k]._mod || 0) <= o._mod) { o.dup = [...(arr[k].dup || []), arr[k].file]; arr[k] = o; } else arr[k].dup.push(d.file);
+  }
   else if (r.tipo === "cert") sub(D.certs, x => (x.laudo && x.laudo === d.laudo && x.lote === d.lote) || x.file === d.file);
   else if (r.tipo === "ocup") sub(D.ocup, x => x.file === d.file);
   else if (r.tipo === "ocuparm") sub(D.ocupArm, x => x.file === d.file);
@@ -3629,11 +3702,18 @@ const GRAF_DEF = {
     return {depoisDe: "#v-estoque .g-kpi", lista: out};
   },
   fito() {
-    const F = M.fito, out = [], ins = (F.inset || []).filter(i => i.cons > 0);
-    if (ins.length) out.push({id: "gCobert", html: gCard("gCobert", "Cobertura do estoque de inseticidas", "Saldo ÷ consumo do último mês = quantos meses o saldo dura no ritmo atual.", Math.max(160, ins.length * 34)),
-      cfg: c => ({type: "bar", data: {labels: ins.map(i => i.nome), datasets: [{label: "Meses", data: ins.map(i => +(i.saldo / i.cons).toFixed(1)), backgroundColor: ins.map(i => i.saldo / i.cons < 2 ? c.crit : i.saldo / i.cons < 4 ? c.warn : c.s3), borderRadius: 4}]}, options: gOpts(c, {horiz: true, unid: " meses", semLegenda: true})})});
+    const F = M.fito, out = [], Q = F.consumo, P = Q ? Q.prods : [];
+    const cob = P.filter(p => p.cobertura != null);
+    if (cob.length) out.push({id: "gCobert", html: gCard("gCobert", "Duração do saldo de inseticidas", `Saldo atual ÷ consumo médio mensal de ${Q.ano}, em meses (limitado a 24).`, Math.max(160, cob.length * 34)),
+      cfg: c => ({type: "bar", data: {labels: cob.map(p => p.nome), datasets: [{label: "Meses", data: cob.map(p => +Math.min(24, p.cobertura).toFixed(1)), backgroundColor: cob.map(p => p.cobertura < 2 ? c.crit : p.cobertura < 4 ? c.warn : c.s3), borderRadius: 4}]}, options: gOpts(c, {horiz: true, unid: " meses", semLegenda: true, max: 24})})});
+    [...new Set(P.filter(p => p.consAno > 0).map(p => p.un))].forEach((un, k) => {
+      const ps = P.filter(p => p.un === un && p.consAno > 0), id = "gConsIns" + k;
+      out.push({id, html: gCard(id, `Consumo mensal de inseticidas (${un}) — ${Q.ano}`, `${ps.length === 1 ? ps[0].nome : "Por produto"}, conforme os DOFs. Meses sem DOF ficam vazios.`, 220),
+        cfg: c => ({type: "bar", data: {labels: MESES_ABR, datasets: ps.map((p, i) => ({label: p.nome, data: MESES_ABR.map((_, m) => { const r = p.meses[`${Q.ano}-${String(m + 1).padStart(2, "0")}`]; return r ? +r.cons.toFixed(2) : Q.meses.includes(m + 1) ? 0 : null; }), backgroundColor: [c.s1, c.s2, c.s3, "#8e5bd0", "#c2185b"][i % 5], borderRadius: 4}))}, options: (o => { o.scales.y.ticks.callback = v => fmtN(v, Math.abs(v) < 10 && v % 1 ? 1 : 0) + " " + un; return o; })(gOpts(c, {unid: " " + un, dec: 2, semLegenda: ps.length === 1}))})});
+    });
     if (F.totalConv && F.totalConv.atual) out.push({id: "gExpConv", html: gCard("gExpConv", "Estoque convencional expurgado no mês", "Por produto do DOF, em toneladas.", Math.max(160, F.estoqueConv.length * 30)),
       cfg: c => ({type: "bar", data: {labels: F.estoqueConv.map(e => e.produto), datasets: [{label: "Expurgado", data: F.estoqueConv.map(e => +(e.exp / 1000).toFixed(1)), backgroundColor: c.s3}, {label: "Não expurgado", data: F.estoqueConv.map(e => +(e.nexp / 1000).toFixed(1)), backgroundColor: c.grid}]}, options: gOpts(c, {horiz: true, stacked: true, unid: " t"})})});
+    out.forEach(g => { if (g.id !== "gExpConv") g.depoisDe = "#insResumo"; });
     return {inicio: "#v-fito", lista: out};
   },
   qualidade() {
@@ -3678,8 +3758,14 @@ function inserirGraficos(aba) {
   let d; try { d = def(); } catch (e) { console.warn("gráficos", aba, e); return; }
   if (!d.lista.length) return;
   GRAF[aba] = d.lista;
-  const bloco = `<div class="graf-bloco">${d.titulo ? `<h2>${d.titulo}</h2>` : ""}<div class="grid g-2">${d.lista.map(g => g.html).join("")}</div></div>`;
   const v = document.getElementById("v-" + aba); if (!v) return;
+  /* gráficos com posição própria (g.depoisDe) vão logo depois do elemento indicado */
+  d.lista.filter(g => g.depoisDe).forEach(g => { const a = v.querySelector(g.depoisDe); if (!a) { g.depoisDe = null; return; }
+    let b = a.nextElementSibling && a.nextElementSibling.classList.contains("graf-bloco") && a.nextElementSibling.dataset.de === g.depoisDe ? a.nextElementSibling : null;
+    if (!b) { a.insertAdjacentHTML("afterend", `<div class="graf-bloco" data-de="${g.depoisDe}"><div class="grid g-2"></div></div>`); b = a.nextElementSibling; }
+    b.querySelector(".grid").insertAdjacentHTML("beforeend", g.html); });
+  const resto = d.lista.filter(g => !g.depoisDe); if (!resto.length) return;
+  const bloco = `<div class="graf-bloco">${d.titulo ? `<h2>${d.titulo}</h2>` : ""}<div class="grid g-2">${resto.map(g => g.html).join("")}</div></div>`;
   const anc = d.ancora ? d.ancora() : d.depoisDe ? v.querySelector(d.depoisDe.replace("#v-" + aba + " ", "")) : null;
   if (d.ancora && anc) anc.insertAdjacentHTML("beforebegin", bloco);
   else if (anc) anc.insertAdjacentHTML("afterend", bloco);
